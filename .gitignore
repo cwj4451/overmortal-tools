@@ -1,0 +1,31 @@
+# ===== 原始試算表與本地草稿 =====
+*.xlsx
+*.xls
+*.csv
+~$*
+
+# ===== 機密金鑰與環境變數（絕對不要推上 GitHub）=====
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# ===== Cloudflare Wrangler / Node.js 產物 =====
+.wrangler/
+node_modules/
+
+# ===== 編輯器與 IDE 設定 =====
+.vscode/
+.idea/
+*.swp
+
+# ===== 作業系統自動產生的隱藏檔 =====
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# ===== 記錄與暫存檔 =====
+*.log
+*.tmp
+*.bak

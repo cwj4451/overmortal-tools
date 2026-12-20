@@ -1,0 +1,98 @@
+{
+    "constants": {
+        "daoYearsPerDay": 96,
+        "dailyChanceBonus": 100
+    },
+    "recovery": {
+        "none": 0,
+        "0": 1,
+        "1": 1.3,
+        "2": 1.6,
+        "3": 2,
+        "4": 2.4,
+        "5": 3,
+        "6": 3.3,
+        "7": 3.6,
+        "8": 4
+    },
+    "items": {
+        "bottle": {
+            "maxStar": 8,
+            "cost": {
+                "wgb": 100,
+                "purple": 95,
+                "gold": 80
+            },
+            "transmute": {
+                "effect": 0.08
+            },
+            "stars": {
+                "1": {
+                    "effect": 0.1
+                },
+                "3": {
+                    "effect": 0.2
+                },
+                "5": {
+                    "noCost": 0.15
+                },
+                "6": {
+                    "effect": 0.3
+                },
+                "8": {
+                    "effect": 0.4
+                }
+            }
+        },
+        "mirror": {
+            "maxStar": 8,
+            "cost": 200,
+            "transmute": {
+                "costCut": 0.1
+            },
+            "stars": {
+                "1": {
+                    "costCut": 0.05
+                },
+                "3": {
+                    "costCut": 0.1
+                },
+                "5": {
+                    "output": {
+                        "1": 0.85,
+                        "2": 0.15
+                    }
+                },
+                "6": {
+                    "output": {
+                        "1": 0.75,
+                        "2": 0.25
+                    }
+                },
+                "8": {
+                    "output": {
+                        "1": 0.65,
+                        "2": 0.25,
+                        "3": 0.1
+                    }
+                }
+            }
+        },
+        "chenZhu": {
+            "maxStar": 5,
+            "cost": 10,
+            "baseCycles": 100,
+            "transmute": {
+                "costCut": 0.1
+            },
+            "stars": {
+                "1": {
+                    "cycles": 0.2
+                },
+                "5": {
+                    "costCut": 0.1
+                }
+            }
+        }
+    }
+}

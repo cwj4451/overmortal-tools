@@ -1,0 +1,56 @@
+{
+    "qualities": [
+        "white",
+        "green",
+        "blue",
+        "purple",
+        "gold",
+        "red"
+    ],
+    "tierStep": 5,
+    "maxLevel": 30,
+    "baseMultipliers": {
+        "white": 1,
+        "green": 1.3,
+        "blue": 1.5,
+        "purple": 2,
+        "gold": 2.4,
+        "red": 3
+    },
+    "exp": {
+        "highestRealmMult": 1.5,
+        "perLevel": 0.02,
+        "perLevelEarly": 0.04,
+        "tierBonus": 0.2,
+        "tierStack": "keep"
+    },
+    "quality": {
+        "platformBonus": 0.3,
+        "tierBonus": 0.2,
+        "tierStack": "override",
+        "transferCap": 0.5,
+        "earlyStep": 0.05,
+        "mod5Rates": {
+            "1": 0.1,
+            "2": 0.2,
+            "3": 0.3,
+            "4": 0.4,
+            "0": 0.5
+        }
+    },
+    "surge": {
+        "baseProb": 0.1,
+        "pityCount": 6,
+        "baseMult": 1.5,
+        "perLevelMult": 0.04,
+        "tierStack": "override",
+        "tierProbBonus": {
+            "white": 0,
+            "green": 0.05,
+            "blue": 0.1,
+            "purple": 0.15,
+            "gold": 0.2,
+            "red": 0.25
+        }
+    }
+}

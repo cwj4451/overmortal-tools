@@ -1,0 +1,465 @@
+[
+    {
+        "id": "R0",
+        "enabled": true,
+        "wanYaoBase": 65000,
+        "goldenPillBase": null,
+        "fuzeBase": 0,
+        "stages": [
+            {
+                "id": "single",
+                "exp": 5,
+                "stageProfile": "single",
+                "tunaBase": 3,
+                "absorptionRate": 0.017
+            }
+        ]
+    },
+    {
+        "id": "R1",
+        "enabled": true,
+        "wanYaoBase": 65000,
+        "goldenPillBase": 1500,
+        "fuzeBase": 0,
+        "stages": [
+            {
+                "id": "layer_1",
+                "exp": 13,
+                "stageProfile": "single",
+                "tunaBase": 20,
+                "absorptionRate": 0.02
+            },
+            {
+                "id": "layer_2",
+                "exp": 73,
+                "stageProfile": "single",
+                "tunaBase": 25,
+                "absorptionRate": 0.023
+            },
+            {
+                "id": "layer_3",
+                "exp": 176,
+                "stageProfile": "single",
+                "tunaBase": 30,
+                "absorptionRate": 0.027
+            },
+            {
+                "id": "layer_4",
+                "exp": 500,
+                "stageProfile": "single",
+                "tunaBase": 35,
+                "absorptionRate": 0.03
+            },
+            {
+                "id": "layer_5",
+                "exp": 1000,
+                "stageProfile": "single",
+                "tunaBase": 40,
+                "absorptionRate": 0.033
+            },
+            {
+                "id": "layer_6",
+                "exp": 1600,
+                "stageProfile": "single",
+                "tunaBase": 45,
+                "absorptionRate": 0.037
+            },
+            {
+                "id": "layer_7",
+                "exp": 2500,
+                "stageProfile": "single",
+                "tunaBase": 50,
+                "absorptionRate": 0.04
+            },
+            {
+                "id": "layer_8",
+                "exp": 3000,
+                "stageProfile": "single",
+                "tunaBase": 55,
+                "absorptionRate": 0.043
+            },
+            {
+                "id": "layer_9",
+                "exp": 3500,
+                "stageProfile": "single",
+                "tunaBase": 60,
+                "absorptionRate": 0.047
+            },
+            {
+                "id": "layer_10",
+                "exp": 4500,
+                "stageProfile": "single",
+                "tunaBase": 65,
+                "absorptionRate": 0.05
+            }
+        ]
+    },
+    {
+        "id": "R2",
+        "enabled": true,
+        "wanYaoBase": 65000,
+        "goldenPillBase": 7500,
+        "fuzeBase": 0,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 28000,
+                "stageProfile": "2_layers",
+                "tunaBase": 100,
+                "absorptionRate": 0.067
+            },
+            {
+                "id": "mid",
+                "exp": 59500,
+                "stageProfile": "3_layers",
+                "tunaBase": 110,
+                "absorptionRate": 0.083
+            },
+            {
+                "id": "late",
+                "exp": 201000,
+                "stageProfile": "4_layers",
+                "tunaBase": 120,
+                "absorptionRate": 0.1
+            }
+        ]
+    },
+    {
+        "id": "R3",
+        "enabled": true,
+        "wanYaoBase": 65000,
+        "goldenPillBase": 22800,
+        "fuzeBase": 0,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 219100,
+                "stageProfile": "4_layers",
+                "tunaBase": 500,
+                "absorptionRate": 0.125
+            },
+            {
+                "id": "mid",
+                "exp": 465000,
+                "stageProfile": "5_layers",
+                "tunaBase": 654,
+                "absorptionRate": 0.15
+            },
+            {
+                "id": "late",
+                "exp": 1569300,
+                "stageProfile": "6_layers",
+                "tunaBase": 800,
+                "absorptionRate": 0.175
+            }
+        ]
+    },
+    {
+        "id": "R4",
+        "enabled": true,
+        "wanYaoBase": 65000,
+        "goldenPillBase": 60000,
+        "fuzeBase": 36000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 1818600,
+                "stageProfile": "6_layers",
+                "tunaBase": 2886,
+                "absorptionRate": 0.208
+            },
+            {
+                "id": "mid",
+                "exp": 3858900,
+                "stageProfile": "7_layers",
+                "tunaBase": 3286,
+                "absorptionRate": 0.242
+            },
+            {
+                "id": "late",
+                "exp": 11070200,
+                "stageProfile": "8_layers",
+                "tunaBase": 3686,
+                "absorptionRate": 0.275
+            }
+        ]
+    },
+    {
+        "id": "R5",
+        "enabled": true,
+        "wanYaoBase": 65000,
+        "goldenPillBase": 96000,
+        "fuzeBase": 48000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 12326300,
+                "stageProfile": "8_layers",
+                "tunaBase": 5837,
+                "absorptionRate": 0.317
+            },
+            {
+                "id": "mid",
+                "exp": 26155400,
+                "stageProfile": "9_layers",
+                "tunaBase": 5837,
+                "absorptionRate": 0.358
+            },
+            {
+                "id": "late",
+                "exp": 61792200,
+                "stageProfile": "15_layers",
+                "tunaBase": 5837,
+                "absorptionRate": 0.4
+            }
+        ]
+    },
+    {
+        "id": "R6",
+        "enabled": true,
+        "wanYaoBase": 96000,
+        "goldenPillBase": 144000,
+        "fuzeBase": 87000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 68014736,
+                "stageProfile": "20_layers",
+                "tunaBase": 8400,
+                "absorptionRate": 0.5
+            },
+            {
+                "id": "mid",
+                "exp": 142093920,
+                "stageProfile": "20_layers",
+                "tunaBase": 8400,
+                "absorptionRate": 0.65
+            },
+            {
+                "id": "late",
+                "exp": 307715027,
+                "stageProfile": "20_layers",
+                "tunaBase": 8400,
+                "absorptionRate": 0.8
+            }
+        ]
+    },
+    {
+        "id": "R7",
+        "enabled": true,
+        "wanYaoBase": 130000,
+        "goldenPillBase": 246000,
+        "fuzeBase": 135000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 186813569,
+                "stageProfile": "20_layers",
+                "tunaBase": 10500,
+                "absorptionRate": 0.85
+            },
+            {
+                "id": "mid",
+                "exp": 263951236,
+                "stageProfile": "20_layers",
+                "tunaBase": 10500,
+                "absorptionRate": 0.9
+            },
+            {
+                "id": "late",
+                "exp": 304450551,
+                "stageProfile": "20_layers",
+                "tunaBase": 10500,
+                "absorptionRate": 0.95
+            }
+        ]
+    },
+    {
+        "id": "R8",
+        "enabled": true,
+        "wanYaoBase": 240000,
+        "goldenPillBase": 372000,
+        "fuzeBase": 205000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 469855611,
+                "stageProfile": "20_layers",
+                "tunaBase": 13407,
+                "absorptionRate": 1.3
+            },
+            {
+                "id": "mid",
+                "exp": 690774727,
+                "stageProfile": "20_layers",
+                "tunaBase": 13407,
+                "absorptionRate": 1.6
+            },
+            {
+                "id": "late",
+                "exp": 915460544,
+                "stageProfile": "20_layers",
+                "tunaBase": 13407,
+                "absorptionRate": 1.8
+            }
+        ]
+    },
+    {
+        "id": "R9",
+        "enabled": true,
+        "wanYaoBase": 420000,
+        "goldenPillBase": 684000,
+        "fuzeBase": 470000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 1119067845,
+                "stageProfile": "20_layers",
+                "tunaBase": 24877,
+                "absorptionRate": 2.0
+            },
+            {
+                "id": "mid",
+                "exp": 1430384211,
+                "stageProfile": "20_layers",
+                "tunaBase": 24877,
+                "absorptionRate": 2.2
+            },
+            {
+                "id": "late",
+                "exp": 1795072703,
+                "stageProfile": "20_layers",
+                "tunaBase": 24877,
+                "absorptionRate": 2.4
+            }
+        ]
+    },
+    {
+        "id": "R10",
+        "enabled": true,
+        "wanYaoBase": 800000,
+        "goldenPillBase": 1548000,
+        "fuzeBase": 1220000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 2923599210,
+                "stageProfile": "20_layers",
+                "tunaBase": 46378,
+                "absorptionRate": 2.6
+            },
+            {
+                "id": "mid",
+                "exp": 3856472371,
+                "stageProfile": "20_layers",
+                "tunaBase": 46378,
+                "absorptionRate": 2.8
+            },
+            {
+                "id": "late",
+                "exp": 5215416675,
+                "stageProfile": "20_layers",
+                "tunaBase": 46378,
+                "absorptionRate": 3.0
+            }
+        ]
+    },
+    {
+        "id": "R11",
+        "enabled": true,
+        "wanYaoBase": 1810000,
+        "goldenPillBase": 3648000,
+        "fuzeBase": 3250000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 8427284627,
+                "stageProfile": "20_layers",
+                "tunaBase": 93300,
+                "absorptionRate": 4.0
+            },
+            {
+                "id": "mid",
+                "exp": 9849448919,
+                "stageProfile": "20_layers",
+                "tunaBase": 93300,
+                "absorptionRate": 4.2
+            },
+            {
+                "id": "late",
+                "exp": 12813035158,
+                "stageProfile": "20_layers",
+                "tunaBase": 93300,
+                "absorptionRate": 4.4
+            }
+        ]
+    },
+    {
+        "id": "R12",
+        "enabled": true,
+        "wanYaoBase": 3600000,
+        "goldenPillBase": 7296000,
+        "fuzeBase": 7500000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 19860204495,
+                "stageProfile": "20_layers",
+                "tunaBase": 159000,
+                "absorptionRate": 4.8
+            },
+            {
+                "id": "mid",
+                "exp": 25818265843,
+                "stageProfile": "20_layers",
+                "tunaBase": 159000,
+                "absorptionRate": 5.2
+            },
+            {
+                "id": "late",
+                "exp": 34854658889,
+                "stageProfile": "20_layers",
+                "tunaBase": 159000,
+                "absorptionRate": 5.4
+            }
+        ]
+    },
+    {
+        "id": "R13",
+        "enabled": true,
+        "wanYaoBase": 7020000,
+        "goldenPillBase": 15324000,
+        "fuzeBase": 18000000,
+        "stages": [
+            {
+                "id": "early",
+                "exp": 43727627770,
+                "stageProfile": "20_layers",
+                "tunaBase": 334000,
+                "absorptionRate": 6.2
+            },
+            {
+                "id": "mid",
+                "exp": 76523348599,
+                "stageProfile": "20_layers",
+                "tunaBase": 334000,
+                "absorptionRate": 6.6
+            },
+            {
+                "id": "late",
+                "exp": 100354905734,
+                "stageProfile": "20_layers",
+                "tunaBase": 334000,
+                "absorptionRate": 7.0
+            }
+        ]
+    },
+    {
+        "id": "R14",
+        "enabled": false,
+        "wanYaoBase": null,
+        "goldenPillBase": null,
+        "fuzeBase": null,
+        "stages": []
+    }
+]

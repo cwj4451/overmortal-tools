@@ -22,7 +22,7 @@ function createOptionalHint(hintKey, hintText) {
 }
 
 /**
- * 1. 數值輸入框（上方有說明、下方可選填備註）
+ * 1. 數值輸入框（上方有說明、下方可選填備註、右側可選填單位後綴如 '%'）
  */
 export function createNumberField({
     id = '',
@@ -35,7 +35,8 @@ export function createNumberField({
     max = undefined,
     step = 'any',
     bind = '',      // 對應 data-bind（直接存取 state）
-    bindPct = ''    // 對應 data-bind-pct（百分比 ↔ 小數自動換算）
+    bindPct = '',   // 對應 data-bind-pct（百分比 ↔ 小數自動換算）
+    suffix = ''     // ★ 新增：右側單位後綴，例如 '%'
 } = {}) {
     const wrap = document.createElement('div');
     wrap.className = 'field-item';
@@ -55,7 +56,21 @@ export function createNumberField({
 
     if (bind) input.dataset.bind = bind;
     if (bindPct) input.dataset.bindPct = bindPct;
-    wrap.appendChild(input);
+
+    // ★ 自動處理後綴單位：有傳 suffix，或有傳 bindPct 就預設顯示 '%'
+    const finalSuffix = suffix || (bindPct ? '%' : '');
+    if (finalSuffix) {
+        const unitWrap = document.createElement('div');
+        unitWrap.className = 'input-unit';
+
+        const unitSpan = document.createElement('span');
+        unitSpan.textContent = finalSuffix;
+
+        unitWrap.append(input, unitSpan);
+        wrap.appendChild(unitWrap);
+    } else {
+        wrap.appendChild(input);
+    }
 
     const hintEl = createOptionalHint(hintKey, hint);
     if (hintEl) wrap.appendChild(hintEl);

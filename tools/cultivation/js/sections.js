@@ -1,0 +1,362 @@
+// tools/cultivation/js/sections.js
+import {
+    createCollapsibleBlock,
+    createNumberField,
+    createSelectField,
+    createCheckbox,
+    createText
+} from '../../../shared/js/components.js';
+
+/** 輔助函式：建立帶有樣式 class 的 div 容器並塞入子節點 */
+function el(tag = 'div', className = '', children = []) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    for (const c of children) {
+        if (c instanceof Node) node.appendChild(c);
+    }
+    return node;
+}
+
+/** 輔助函式：建立水平分隔線 */
+function divider() {
+    const hr = document.createElement('hr');
+    hr.className = 'section-divider';
+    return hr;
+}
+
+/** 輔助函式：產生下拉選單 options（數值範圍） */
+function rangeOptions(min, max, suffix = '') {
+    const list = [];
+    for (let i = min; i <= max; i++) {
+        list.push({ value: String(i), label: `${i}${suffix}` });
+    }
+    return list;
+}
+
+const QUALITY_OPTIONS = [
+    { value: 'white', label: '白', labelKey: 'quality.white' },
+    { value: 'green', label: '綠', labelKey: 'quality.green' },
+    { value: 'blue', label: '藍', labelKey: 'quality.blue' },
+    { value: 'purple', label: '紫', labelKey: 'quality.purple' },
+    { value: 'gold', label: '金', labelKey: 'quality.gold' },
+    { value: 'red', label: '紅', labelKey: 'quality.red' }
+];
+
+const STAR_OPTIONS_8 = [
+    { value: 'none', label: '無' },
+    ...rangeOptions(0, 8, ' 星')
+];
+
+const STAR_OPTIONS_5 = [
+    { value: 'none', label: '無' },
+    ...rangeOptions(0, 5, ' 星')
+];
+
+/**
+ * 渲染修為計算機的 8 大折疊區塊至指定容器
+ * @param {HTMLElement} mountEl - #cultivation-sections 容器
+ * @param {Array} realmOptions - 由 data-loader.js 產生的境界選項陣列
+ */
+export function renderCultivationSections(mountEl, realmOptions = []) {
+    mountEl.textContent = ''; // 清空容器（安全無 XSS）
+
+    const stageOptions = [
+        { value: 'early', label: '前期', labelKey: 'stage.early' },
+        { value: 'mid', label: '中期', labelKey: 'stage.mid' },
+        { value: 'late', label: '後期', labelKey: 'stage.late' }
+    ];
+
+    // 01 目標境界與指定天數（預設展開）
+    const block01 = createCollapsibleBlock({
+        badge: '01',
+        titleKey: 'block.target',
+        title: '目標境界與指定天數',
+        open: true,
+        children: [
+            createSelectField({
+                id: 'calc-direction',
+                label: '主要計算方向',
+                bind: 'target.calcDirection',
+                options: [
+                    { value: 'main', label: '主修' },
+                    { value: 'sub', label: '輔修' },
+                    { value: 'third', label: '第三方向' },
+                    { value: 'fourth', label: '第四方向' }
+                ]
+            }),
+            createSelectField({
+                id: 'target-realm',
+                label: '目標境界',
+                bind: 'target.realm',
+                options: realmOptions
+            }),
+            createSelectField({
+                id: 'target-stage',
+                label: '目標階段',
+                bind: 'target.stage',
+                options: stageOptions
+            }),
+            createNumberField({
+                id: 'target-percent',
+                label: '目標修為',
+                bindPct: 'target.percent',
+                suffix: '%',
+                min: 0,
+                step: 0.1,
+                hint: '支援輸入超過 100%'
+            }),
+            createNumberField({
+                id: 'calc-days',
+                label: '指定計算天數 (模式 B)',
+                bind: 'target.calcDays',
+                min: 0,
+                step: 1,
+                hint: '填 0 仍會計入背包存貨'
+            })
+        ]
+    });
+
+    // 02 修練進度（固定 4 排）
+    const directions = [
+        { key: 'main', label: '主修' },
+        { key: 'sub', label: '輔修' },
+        { key: 'third', label: '第三方向' },
+        { key: 'fourth', label: '第四方向' }
+    ];
+
+    const dirChildren = [];
+    directions.forEach((d, idx) => {
+        if (idx > 0) dirChildren.push(divider());
+
+        dirChildren.push(
+            createText({ variant: 'row', text: d.label }),
+            el('div', 'row-fields row-fields--grid', [
+                createSelectField({
+                    id: `dir-${d.key}-realm`,
+                    label: '境界',
+                    bind: `directions.${d.key}.realm`,
+                    options: realmOptions
+                }),
+                createSelectField({
+                    id: `dir-${d.key}-stage`,
+                    label: '階段',
+                    bind: `directions.${d.key}.stage`,
+                    options: stageOptions
+                }),
+                createNumberField({
+                    id: `dir-${d.key}-pct`,
+                    label: '當前',
+                    bindPct: `directions.${d.key}.percent`,
+                    suffix: '%',
+                    min: 0,
+                    step: 0.01
+                })
+            ])
+        );
+    });
+
+    const block02 = createCollapsibleBlock({
+        badge: '02',
+        titleKey: 'block.directions',
+        title: '修練進度',
+        open: false,
+        bodyClass: 'block-body-stack',
+        children: [el('div', 'aligned-rows', dirChildren)]
+    });
+
+    // 03 洞府
+    const block03 = createCollapsibleBlock({
+        badge: '03',
+        titleKey: 'block.cave',
+        title: '洞府',
+        open: false,
+        children: [
+            createNumberField({ id: 'cave-aura', label: '洞府靈氣', bind: 'cave.aura', min: 0 }),
+            createNumberField({ id: 'cave-rate', label: '基礎吸收率 (%)', bindPct: 'cave.rate', min: 0, step: 0.1 }),
+            createNumberField({ id: 'cave-extra', label: '額外吸收率 (%)', bindPct: 'cave.extraRate', min: 0, step: 0.1 }),
+            createSelectField({
+                id: 'stone-quality',
+                label: '納靈石品質',
+                bind: 'cave.stoneQuality',
+                options: QUALITY_OPTIONS
+            })
+        ]
+    });
+
+    // 04 吐納
+    const block04 = createCollapsibleBlock({
+        badge: '04',
+        titleKey: 'block.tuna',
+        title: '吐納',
+        open: false,
+        bodyClass: 'block-body-stack',
+        children: [
+            createText({ variant: 'sub', text: '古寶加成' }),
+            el('div', 'field-grid', [
+                createNumberField({ label: '藍古寶', bindPct: 'tuna.artifactBlue', step: 0.1 }),
+                createNumberField({ label: '紫古寶', bindPct: 'tuna.artifactPurple', step: 0.1 }),
+                createNumberField({ label: '金古寶', bindPct: 'tuna.artifactGold', step: 0.1 }),
+                createNumberField({ label: '紅古寶', bindPct: 'tuna.artifactRed', step: 0.1 })
+            ]),
+            divider(),
+            createText({ variant: 'sub', text: '其他來源加成' }),
+            el('div', 'field-grid', [
+                createNumberField({ label: '功法', bindPct: 'tuna.technique', step: 0.1 }),
+                createNumberField({ label: '仙友', bindPct: 'tuna.friend', step: 0.1 }),
+                createNumberField({ label: '星痕', bindPct: 'tuna.starMark', step: 0.1 }),
+                createNumberField({ label: '仙界裂縫', bindPct: 'tuna.rift', max: 14, step: 0.1, hint: '上限 14%' })
+            ]),
+            divider(),
+            createText({ variant: 'sub', text: '額外吐納次數（基礎 10 次）' }),
+            el('div', 'field-grid', [
+                createNumberField({ label: '藍古寶次數', bind: 'tuna.countBlue', min: 0, step: 1 }),
+                createNumberField({ label: '紫古寶次數', bind: 'tuna.countPurple', min: 0, step: 1 }),
+                createNumberField({ label: '功法次數', bind: 'tuna.countTechnique', min: 0, step: 1 }),
+                createNumberField({ label: '仙友次數', bind: 'tuna.countFriend', min: 0, step: 1 })
+            ])
+        ]
+    });
+
+    // 05 丹藥
+    const block05 = createCollapsibleBlock({
+        badge: '05',
+        titleKey: 'block.pills',
+        title: '丹藥',
+        open: false,
+        bodyClass: 'block-body-stack',
+        children: [
+            createText({ variant: 'sub', text: '每日使用數量（整數）' }),
+            el('div', 'field-grid', [
+                createNumberField({ label: '可服藥總次數', bind: 'pills.totalLimit', min: 0, step: 1 }),
+                createNumberField({ label: '藍丹數量', bind: 'pills.countBlue', min: 0, step: 1 }),
+                createNumberField({ label: '紫丹數量', bind: 'pills.countPurple', min: 0, step: 1 }),
+                createNumberField({ label: '金丹數量', bind: 'pills.countGold', min: 0, step: 1 })
+            ]),
+            divider(),
+            createText({ variant: 'sub', text: '各品質單顆修為（整數）' }),
+            el('div', 'field-grid', [
+                createNumberField({ label: '藍丹修為', bind: 'pills.expBlue', min: 0, step: 1 }),
+                createNumberField({ label: '紫丹修為', bind: 'pills.expPurple', min: 0, step: 1 }),
+                createNumberField({ label: '金丹修為', bind: 'pills.expGold', min: 0, step: 1 }),
+                createNumberField({ label: '紅丹修為', bind: 'pills.expRed', min: 0, step: 1 })
+            ])
+        ]
+    });
+
+    // 06 至寶（一列一種共 3 列）
+    const block06 = createCollapsibleBlock({
+        badge: '06',
+        titleKey: 'block.treasures',
+        title: '至寶',
+        open: false,
+        bodyClass: 'block-body-stack',
+        children: [
+            el('div', 'aligned-rows', [
+                createText({ variant: 'row', text: '星海瓶' }),
+                el('div', 'row-fields', [
+                    createSelectField({ label: '星數', bind: 'treasures.bottle.star', options: STAR_OPTIONS_8 }),
+                    createCheckbox({ label: '幻化', bindBool: 'treasures.bottle.transmute' }),
+                    createCheckbox({ label: '機緣 +100', bindBool: 'treasures.bottle.chanceBonus' }),
+                    createSelectField({
+                        label: '轉化丹藥品質',
+                        bind: 'treasures.bottle.convertQuality',
+                        options: [
+                            { value: 'wgb', label: '白 / 綠 / 藍丹' },
+                            { value: 'purple', label: '紫丹' },
+                            { value: 'gold', label: '金丹' }
+                        ]
+                    })
+                ]),
+
+                divider(),
+
+                createText({ variant: 'row', text: '雙星鏡' }),
+                el('div', 'row-fields', [
+                    createSelectField({ label: '星數', bind: 'treasures.mirror.star', options: STAR_OPTIONS_8 }),
+                    createCheckbox({ label: '幻化', bindBool: 'treasures.mirror.transmute' }),
+                    createCheckbox({ label: '機緣 +100', bindBool: 'treasures.mirror.chanceBonus' })
+                ]),
+
+                divider(),
+
+                createText({ variant: 'row', text: '逆塵珠' }),
+                el('div', 'row-fields', [
+                    createSelectField({ label: '星數', bind: 'treasures.chenZhu.star', options: STAR_OPTIONS_5 }),
+                    createCheckbox({ label: '幻化', bindBool: 'treasures.chenZhu.transmute' }),
+                    createCheckbox({ label: '機緣 +100', bindBool: 'treasures.chenZhu.chanceBonus' }),
+                    createText({ variant: 'badge', text: '僅作用於輔修' })
+                ])
+            ])
+        ]
+    });
+
+    // 07 化靈台
+    const block07 = createCollapsibleBlock({
+        badge: '07',
+        titleKey: 'block.hualingtai',
+        title: '化靈台',
+        open: false,
+        bodyClass: 'block-body-stack',
+        children: [
+            el('div', 'field-grid', [
+                createSelectField({ label: '化靈台品質', bind: 'hualingtai.quality', options: QUALITY_OPTIONS }),
+                createSelectField({ label: '修為等級', bind: 'hualingtai.expLevel', options: rangeOptions(0, 30, ' 級') }),
+                createSelectField({ label: '品質等級', bind: 'hualingtai.qualityLevel', options: rangeOptions(0, 30, ' 級') }),
+                createSelectField({ label: '靈湧等級', bind: 'hualingtai.surgeLevel', options: rangeOptions(0, 30, ' 級') }),
+                createNumberField({ label: '萬妖果每週數量', bind: 'hualingtai.weeklyFruits', min: 0, step: 1 })
+            ]),
+            el('div', 'check-row', [
+                createCheckbox({ label: '修為每次升級 4%', bindBool: 'hualingtai.expPerLevel4Pct' }),
+                createCheckbox({ label: '當前最高境界 (+50%)', bindBool: 'hualingtai.isMaxRealm' })
+            ])
+        ]
+    });
+
+    // 08 崑崙古寶（分 4 排）
+    const block08 = createCollapsibleBlock({
+        badge: '08',
+        titleKey: 'block.artifacts',
+        title: '崑崙古寶',
+        open: false,
+        bodyClass: 'block-body-stack',
+        children: [
+            el('div', 'aligned-rows', [
+                createText({ variant: 'row', text: '吐納' }),
+                el('div', 'row-fields', [
+                    createNumberField({ label: '頓悟效果 (%)', bindPct: 'artifacts.tunaEpiphanyEffect', step: 0.1 }),
+                    createNumberField({ label: '雙倍機率 (%)', bindPct: 'artifacts.tunaDoubleProb', step: 0.1 }),
+                    createNumberField({ label: '額外加成 (%)', bindPct: 'artifacts.tunaBonus', step: 0.1 })
+                ]),
+
+                divider(),
+
+                createText({ variant: 'row', text: '納靈石' }),
+                el('div', 'row-fields', [
+                    createNumberField({ label: '效果加成 (%)', bindPct: 'artifacts.stoneEffect', step: 0.1 }),
+                    createNumberField({ label: '額外吸收 (%)', bindPct: 'artifacts.stoneExtra', step: 0.1 }),
+                    createNumberField({ label: '其他加成 (%)', bindPct: 'artifacts.stoneBonus', step: 0.1 })
+                ]),
+
+                divider(),
+
+                createText({ variant: 'row', text: '輔修獨立修練' }),
+                el('div', 'row-fields', [
+                    createNumberField({ label: '修練速度 (%)', bindPct: 'artifacts.subSpeed', step: 0.1 }),
+                    createNumberField({ label: '效果放大 (%)', bindPct: 'artifacts.subAmplify', step: 0.1 })
+                ]),
+
+                divider(),
+
+                createText({ variant: 'row', text: '福澤葫蘆' }),
+                el('div', 'row-fields', [
+                    createNumberField({ label: '基礎加成 (%)', bindPct: 'artifacts.gourdBase', step: 0.1 }),
+                    createNumberField({ label: '爆擊機率 (%)', bindPct: 'artifacts.gourdCritProb', step: 0.1 }),
+                    createNumberField({ label: '爆擊倍率 (%)', bindPct: 'artifacts.gourdCritMult', step: 0.1 })
+                ])
+            ])
+        ]
+    });
+
+    // 一次掛載所有區塊
+    mountEl.append(block01, block02, block03, block04, block05, block06, block07, block08);
+}

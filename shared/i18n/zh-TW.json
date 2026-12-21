@@ -17,7 +17,8 @@
         "target_realm": "目標境界",
         "days": "天",
         "hours": "小時",
-        "time_format": "{days}天 {hours}小時"
+        "time_format": "{days}天 {hours}小時",
+        "unselected": "— 未選擇 —"
     },
     "feedback": {
         "open_btn": "意見回饋",

@@ -1,0 +1,23 @@
+<!-- tools/cultivation/view.html -->
+<div class="cultivation-view">
+    <!-- KPI 關鍵數據摘要列 -->
+    <section class="kpi-grid" aria-label="KPI 摘要">
+        <div class="kpi-card kpi-card--accent">
+            <div class="kpi-label" data-i18n="kpi.dailyTotal">每日總修為（主計算方向）</div>
+            <div class="kpi-value" id="kpi-daily-value">0</div>
+            <div class="kpi-sub" id="kpi-daily-sub">--</div>
+        </div>
+
+        <div class="kpi-card kpi-card--gold">
+            <div class="kpi-header">
+                <div class="kpi-label" data-i18n="kpi.forecast">進度預估</div>
+                <span class="kpi-mode-badge" id="kpi-mode-badge" data-i18n="kpi.modeTarget">目標倒數</span>
+            </div>
+            <div class="kpi-value" id="kpi-forecast-value">--</div>
+            <div class="kpi-sub" id="kpi-forecast-sub">--</div>
+        </div>
+    </section>
+
+    <!-- 8 大圓角折疊區塊掛載容器（由 components.js 動態生成） -->
+    <div id="cultivation-sections" class="sections-stack"></div>
+</div>

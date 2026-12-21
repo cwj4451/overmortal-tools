@@ -120,6 +120,10 @@ export async function loadLanguage(lang, toolScope = currentToolScope) {
     }
 
     applyTranslations(document);
+
+    // ★ 新增：通知各工具語系已切換完成，方便重繪 JS 動態產生的文字（如摘要與單位）
+    window.dispatchEvent(new CustomEvent('om:lang-change', { detail: { lang: targetLang } }));
+
     return targetLang;
 }
 

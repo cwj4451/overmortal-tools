@@ -15,9 +15,9 @@
         "submit": "Submit",
         "current_realm": "Current Realm",
         "target_realm": "Target Realm",
-        "days": "d",
-        "hours": "h",
-        "time_format": "{days}d {hours}h"
+        "days": "day",
+        "hours": "hours",
+        "time_format": "{days} day {hours} hours"
     },
     "feedback": {
         "open_btn": "Feedback",

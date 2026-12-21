@@ -1,0 +1,17 @@
+{
+    "meta": {
+        "cave": "Idle: {afk} /day · Stone: {stone} /day",
+        "tuna": "Exp: {val} /day",
+        "pills": "{val} /day",
+        "treasures": "Red Pill: {red} /day ({count} pills) · Bead: {bead} /day",
+        "hualingtai": "Per Fruit: {val}",
+        "artifacts": "Sub Passive: {val} /day",
+        "hualingtai_eat": "Per Fruit: {single} · Daily: {daily} /day",
+        "hualingtai_save": "Per Fruit: {single} (Saving)"
+    },
+    "wanyao": {
+        "mode": "Fruit Usage",
+        "mode_eat": "Use Immediately",
+        "mode_save": "Save Up"
+    }
+}

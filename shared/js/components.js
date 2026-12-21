@@ -122,12 +122,18 @@ export function createSelectField({
 /**
  * 3. 圓角可折疊區塊（<details> + <summary>，內部自由傳入元件陣列）
  */
+/**
+ * 3. 圓角可折疊區塊（<details> + <summary>，內部自由傳入元件陣列）
+ */
 export function createCollapsibleBlock({
     badge = '',
     titleKey = '',
     title = '',
     open = false,
-    bodyClass = 'block-body', // 可傳入 'block-body' 或 'block-body-stack'
+    bodyClass = 'block-body',
+    metaId = '',        // ★ 新增：未來 JS 即時更新資訊用的元素 ID（如 'meta-cave'）
+    metaText = '',      // ★ 新增：靜態預設文字（選填）
+    metaNode = null,    // ★ 新增：若想放自訂 DOM（多個徽章或標籤）也可直接傳入
     children = []
 } = {}) {
     const details = document.createElement('details');
@@ -136,6 +142,7 @@ export function createCollapsibleBlock({
 
     const summary = document.createElement('summary');
 
+    // 左側：編號徽章 + 標題
     const left = document.createElement('div');
     left.className = 'summary-left';
 
@@ -152,6 +159,20 @@ export function createCollapsibleBlock({
     left.appendChild(titleEl);
     summary.appendChild(left);
 
+    // ★ 右側容器：預留資訊插槽（在箭頭左側）+ 展開/收合箭頭
+    const right = document.createElement('div');
+    right.className = 'summary-right';
+
+    if (metaNode instanceof Node) {
+        right.appendChild(metaNode);
+    } else if (metaId || metaText) {
+        const metaEl = document.createElement('span');
+        metaEl.className = 'summary-meta';
+        if (metaId) metaEl.id = metaId;
+        if (metaText) metaEl.textContent = metaText;
+        right.appendChild(metaEl);
+    }
+
     // 右側展開/收合箭頭 SVG（使用 createElementNS 嚴格相容 CSP）
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
@@ -166,8 +187,9 @@ export function createCollapsibleBlock({
     const poly = document.createElementNS(svgNS, 'polyline');
     poly.setAttribute('points', '6 9 12 15 18 9');
     svg.appendChild(poly);
-    summary.appendChild(svg);
+    right.appendChild(svg);
 
+    summary.appendChild(right);
     details.appendChild(summary);
 
     const body = document.createElement('div');

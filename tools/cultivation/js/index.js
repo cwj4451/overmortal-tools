@@ -1,6 +1,7 @@
 // tools/cultivation/js/index.js
-import { applyTranslations, t } from '../../../shared/js/i18n.js'; import { saveData, loadData } from '../../../shared/js/storage.js';
+import { applyTranslations, t, getCurrentLang } from '../../../shared/js/i18n.js'; import { saveData, loadData } from '../../../shared/js/storage.js';
 import { renderCultivationSections } from './sections.js';
+import { loadAllData, calculateAll } from './calculator.js';
 
 const STORAGE_SCOPE = 'cultivation';
 const STORAGE_KEY = 'state';
@@ -73,8 +74,102 @@ const DEFAULT_STATE = {
         gourdBase: 0,
         gourdCritProb: 0,
         gourdCritMult: 0
-    }
+    },
+    wanYao: {
+        mode: 'eat',        // 'eat' (有就吃) | 'save' (存著)
+        weeklyCount: 0
+    },
 };
+
+/** 依語系格式化數字：英文用 K/M/B，中文用 萬/億 */
+/** 數字簡短格式化（例如 1,520,467 或 1.52億 / 3.05萬，依喜好調整） */
+function fmtNum(val) {
+    const n = Number(val) || 0;
+    const lang = getCurrentLang();
+    if (lang === 'en') {
+        if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+        if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+        if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+        return Math.round(n).toLocaleString('en-US');
+    }
+    const unitYi = lang === 'zh-CN' ? '亿' : '億';
+    const unitWan = lang === 'zh-CN' ? '万' : '萬';
+    if (Math.abs(n) >= 1e8) return `${(n / 1e8).toFixed(2)}${unitYi}`;
+    if (Math.abs(n) >= 1e4) return `${(n / 1e4).toFixed(1)}${unitWan}`;
+    return Math.round(n).toLocaleString('en-US');
+}
+
+/** 安全更新指定 #meta-* 元素的文字 */
+function setMeta(container, id, text) {
+    const el = container.querySelector(`#${id}`);
+    if (el) el.textContent = text;
+}
+
+/** 取得 parts 內某項目的每日總產出（不論分配給主修或輔修） */
+function partTotal(parts, key) {
+    const p = parts?.[key];
+    if (!p) return 0;
+    return (Number(p.main) || 0) + (Number(p.sub) || 0);
+}
+
+
+/**
+ * 更新 01、03～08 折疊區塊右側的摘要資訊
+ * @param {HTMLElement} container
+ * @param {object} state
+ * @param {object} calcResult - 由 calculator.js 算出的結果物件
+ */
+function updateSectionMetas(container, state, res = {}) {
+    // 01：計算方向、目標境界、目標階段、目標修為
+    const dirKey = state.mainDirection || state.target?.calcDirection || 'main';
+    const dirText = t(`direction.${dirKey}`);
+    const realmId = state.target?.realmId ?? state.target?.realm ?? '';
+    const stageId = state.target?.stageId ?? state.target?.stage ?? '';
+    const realmText = realmId ? t(`realm.${realmId}`) : t('common.unselected');
+    const stageText = stageId && stageId !== 'single' ? t(`stage.${stageId}`) : '';
+    const pctText = `${Number(((state.target?.percent || 0) * 100).toFixed(1))}%`;
+    setMeta(container, 'meta-target', [dirText, realmText, stageText, pctText].filter(Boolean).join(' · '));
+
+    const parts = res.error || !res.parts ? null : res.parts;
+    const get = (key) => fmtNum(parts ? partTotal(parts, key) : 0);
+
+    // 03：洞府
+    setMeta(container, 'meta-cave', t('meta.cave', { afk: get('afk'), stone: get('naLingShi') }));
+    // 04：吐納
+    setMeta(container, 'meta-tuna', t('meta.tuna', { val: get('tuna') }));
+    // 05：丹藥
+    setMeta(container, 'meta-pills', t('meta.pills', { val: get('pills') }));
+    // 06：至寶（紅丹修為 + 每日顆數、逆塵珠修為）
+    const redPillCount = Number(res.treasures?.totalRedPillsDaily ?? 0).toFixed(1);
+    setMeta(
+        container,
+        'meta-treasures',
+        t('meta.treasures', {
+            red: get('redPill'),
+            count: redPillCount,
+            bead: get('chenZhu')
+        })
+    );
+    // 07：化靈台（依萬妖果使用方式切換顯示）
+    const wanYaoSingle = res.hualingtai?.expectedExpPerFruit ?? 0;
+    if (state.wanYao?.mode === 'eat') {
+        const wanYaoDaily = parts ? partTotal(parts, 'wanYao') : 0;
+        setMeta(
+            container,
+            'meta-hualingtai',
+            t('meta.hualingtai_eat', { single: fmtNum(wanYaoSingle), daily: fmtNum(wanYaoDaily) })
+        );
+    } else {
+        setMeta(
+            container,
+            'meta-hualingtai',
+            t('meta.hualingtai_save', { single: fmtNum(wanYaoSingle) })
+        );
+    }
+    // 08：崑崙古寶
+    const subPassive = parts ? partTotal(parts, 'subInd') + partTotal(parts, 'fuze') : 0;
+    setMeta(container, 'meta-artifacts', t('meta.artifacts', { val: fmtNum(subPassive) }));
+}
 
 // 讀取或寫入巢狀物件路徑的小工具（例如 'treasures.bottle.star'）
 function getByPath(obj, path) {
@@ -160,13 +255,13 @@ function hydrateInputs(container, state) {
 /** 2. 監聽輸入變動 → 更新 state → 寫入 localStorage → 重算 */
 function bindInputs(container, state, onUpdate) {
     let saveTimer = null;
-
     container.addEventListener('input', (e) => {
         const el = e.target;
         const path = el.dataset.bind || el.dataset.bindPct || el.dataset.bindBool;
         if (!path) return;
 
         let value;
+        // console.log(path, value)
         if (el.dataset.bindBool !== undefined) {
             value = el.checked;
         } else if (el.dataset.bindPct !== undefined) {
@@ -177,7 +272,14 @@ function bindInputs(container, state, onUpdate) {
             value = el.value;
         }
 
+        // 如果抓到 undefined，直接擋掉不寫入 state，避免把原本的數值洗掉
+        if (value === undefined) {
+            console.warn('[bindInputs] 抓到 undefined，觸發元素是:', el);
+            return;
+        }
+
         setByPath(state, path, value);
+        console.log('[08 check]', path, value, '→ state:', state.artifacts);
 
         // 防抖（300ms）：避免連續打字時頻繁寫入 localStorage
         clearTimeout(saveTimer);
@@ -217,9 +319,9 @@ async function getRealmOptions() {
     ];
 }
 
-function recalculate(state) {
-    // TODO: 之後串接 ./calculator.js
-    console.log('目前 state:', state);
+function recalculate(container, state, data) {
+    const res = calculateAll(state, data);
+    updateSectionMetas(container, state, res);
 }
 
 export async function mount(container, params) {
@@ -229,6 +331,8 @@ export async function mount(container, params) {
     const realmOptions = await getRealmOptions();
     const sectionsRoot = container.querySelector('#cultivation-sections');
     renderCultivationSections(sectionsRoot, realmOptions);
+
+    const data = await loadAllData();
 
     // 1. 定義所有成對的「境界」與「階段」路徑
     const realmStagePairs = [
@@ -261,13 +365,17 @@ export async function mount(container, params) {
         realmEl.addEventListener('change', () => {
             syncStageSelect(stageEl, realmEl.value, state, stagePath);
             saveData(STORAGE_SCOPE, STORAGE_KEY, state);
-            recalculate(state);
+            recalculate(container, state, data);
         });
     });
 
-    bindInputs(container, state, (currentState) => {
-        recalculate(currentState);
-    });
+    // ★ 新增：切換語言時，立刻重繪各區塊右側的動態摘要文字與數字單位（萬/億 ↔ K/M/B）
+    const onLangChange = () => {
+        recalculate(container, state, data);
+    };
+    window.addEventListener('om:lang-change', onLangChange);
 
-    recalculate(state);
+    bindInputs(container, state, (currentState) => recalculate(container, currentState, data));
+
+    recalculate(container, state, data)
 }

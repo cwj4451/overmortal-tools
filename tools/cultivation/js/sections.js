@@ -72,6 +72,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         titleKey: 'block.target',
         title: '目標境界與指定天數',
         open: true,
+        metaId: 'meta-target',
         children: [
             createSelectField({
                 id: 'calc-direction',
@@ -170,6 +171,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         titleKey: 'block.cave',
         title: '洞府',
         open: false,
+        metaId: 'meta-cave',
         children: [
             createNumberField({ id: 'cave-aura', label: '洞府靈氣', bind: 'cave.aura', min: 0 }),
             createNumberField({ id: 'cave-rate', label: '基礎吸收率 (%)', bindPct: 'cave.rate', min: 0, step: 0.1 }),
@@ -189,6 +191,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         titleKey: 'block.tuna',
         title: '吐納',
         open: false,
+        metaId: 'meta-tuna',
         bodyClass: 'block-body-stack',
         children: [
             createText({ variant: 'sub', text: '古寶加成' }),
@@ -223,6 +226,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         titleKey: 'block.pills',
         title: '丹藥',
         open: false,
+        metaId: 'meta-pills',
         bodyClass: 'block-body-stack',
         children: [
             createText({ variant: 'sub', text: '每日使用數量（整數）' }),
@@ -249,6 +253,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         titleKey: 'block.treasures',
         title: '至寶',
         open: false,
+        metaId: 'meta-treasures',
         bodyClass: 'block-body-stack',
         children: [
             el('div', 'aligned-rows', [
@@ -296,6 +301,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         titleKey: 'block.hualingtai',
         title: '化靈台',
         open: false,
+        metaId: 'meta-hualingtai',
         bodyClass: 'block-body-stack',
         children: [
             el('div', 'field-grid', [
@@ -303,7 +309,24 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
                 createSelectField({ label: '修為等級', bind: 'hualingtai.expLevel', options: rangeOptions(0, 30, ' 級') }),
                 createSelectField({ label: '品質等級', bind: 'hualingtai.qualityLevel', options: rangeOptions(0, 30, ' 級') }),
                 createSelectField({ label: '靈湧等級', bind: 'hualingtai.surgeLevel', options: rangeOptions(0, 30, ' 級') }),
-                createNumberField({ label: '萬妖果每週數量', bind: 'hualingtai.weeklyFruits', min: 0, step: 1 })
+                createNumberField({
+                    id: 'wanyao-weekly',
+                    labelKey: 'wanyao.weeklyCount',
+                    label: '每週取得數量',
+                    bind: 'wanYao.weeklyCount', // ← 必須跟 calculator.js 一模一樣
+                    min: 0,
+                    step: 1
+                }),
+                createSelectField({
+                    id: 'wanyao-mode',
+                    labelKey: 'wanyao.mode',
+                    label: '萬妖果使用方式',
+                    bind: 'wanYao.mode',
+                    options: [
+                        { value: 'eat', label: '有就吃', labelKey: 'wanyao.mode_eat' },
+                        { value: 'save', label: '存著', labelKey: 'wanyao.mode_save' }
+                    ]
+                })
             ]),
             el('div', 'check-row', [
                 createCheckbox({ label: '修為每次升級 4%', bindBool: 'hualingtai.expPerLevel4Pct' }),
@@ -318,6 +341,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         titleKey: 'block.artifacts',
         title: '崑崙古寶',
         open: false,
+        metaId: 'meta-artifacts',
         bodyClass: 'block-body-stack',
         children: [
             el('div', 'aligned-rows', [
@@ -332,26 +356,26 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
 
                 createText({ variant: 'row', text: '納靈石' }),
                 el('div', 'row-fields', [
-                    createNumberField({ label: '效果加成 (%)', bindPct: 'artifacts.stoneEffect', step: 0.1 }),
-                    createNumberField({ label: '額外吸收 (%)', bindPct: 'artifacts.stoneExtra', step: 0.1 }),
-                    createNumberField({ label: '其他加成 (%)', bindPct: 'artifacts.stoneBonus', step: 0.1 })
+                    createNumberField({ label: '吸收靈氣效果 (%)', bindPct: 'artifacts.stoneAuraEffect', step: 0.1 }),
+                    createNumberField({ label: '額外收益 (%)', bindPct: 'artifacts.stoneExtraYield', step: 0.1 }),
+                    createNumberField({ label: '額外修練速度 (%)', bindPct: 'artifacts.stoneExtraSpeed', step: 0.1 })
                 ]),
 
                 divider(),
 
                 createText({ variant: 'row', text: '輔修獨立修練' }),
                 el('div', 'row-fields', [
-                    createNumberField({ label: '修練速度 (%)', bindPct: 'artifacts.subSpeed', step: 0.1 }),
-                    createNumberField({ label: '效果放大 (%)', bindPct: 'artifacts.subAmplify', step: 0.1 })
+                    createNumberField({ label: '修練速度 (%)', bindPct: 'artifacts.subIndSpeed', step: 0.1 }),
+                    createNumberField({ label: '效果放大 (%)', bindPct: 'artifacts.subIndAmp', step: 0.1 })
                 ]),
 
                 divider(),
 
                 createText({ variant: 'row', text: '福澤葫蘆' }),
                 el('div', 'row-fields', [
-                    createNumberField({ label: '基礎加成 (%)', bindPct: 'artifacts.gourdBase', step: 0.1 }),
-                    createNumberField({ label: '爆擊機率 (%)', bindPct: 'artifacts.gourdCritProb', step: 0.1 }),
-                    createNumberField({ label: '爆擊倍率 (%)', bindPct: 'artifacts.gourdCritMult', step: 0.1 })
+                    createNumberField({ label: '額外基礎修為 (%)', bindPct: 'artifacts.fuzeExtraBase', step: 0.1 }),
+                    createNumberField({ label: '效果放大 (%)', bindPct: 'artifacts.fuzeAmp', step: 0.1 }),
+                    createNumberField({ label: '爆擊機率 (%)', bindPct: 'artifacts.fuzeCritProb', step: 0.1 })
                 ])
             ])
         ]

@@ -1,4 +1,22 @@
 {
+    "block": {
+        "target": "Target Realm & Days",
+        "directions": "Cultivation Progress",
+        "cave": "Abode",
+        "tuna": "Respira",
+        "pills": "Pills",
+        "treasures": "Treasures",
+        "hualingtai": "Spirit Platform",
+        "artifacts": "Kunlun Curios"
+    },
+    "quality": {
+        "white": "White",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "gold": "Gold",
+        "red": "Red"
+    },
     "meta": {
         "cave": "Idle: {afk} /day · Stone: {stone} /day",
         "tuna": "Exp: {val} /day",
@@ -9,9 +27,108 @@
         "hualingtai_eat": "Per Fruit: {single} · Daily: {daily} /day",
         "hualingtai_save": "Per Fruit: {single} (Saving)"
     },
+    "common": {
+        "none": "None",
+        "star_fmt": "{n}★",
+        "level_fmt": "Lv. {n}",
+        "realm": "Realm",
+        "stage": "Stage",
+        "current": "Current",
+        "unselected": "— Unselected —"
+    },
+    "dir": {
+        "main": "Main",
+        "sub": "Sub",
+        "third": "3rd Path",
+        "fourth": "4th Path"
+    },
+    "target": {
+        "calcDirection": "Target Path",
+        "realm": "Target Realm",
+        "stage": "Target Stage",
+        "percent": "Target Progress",
+        "percent_hint": "Supports > 100%",
+        "calcDays": "Specified Days (Mode B)",
+        "calcDays_hint": "0 still includes inventory"
+    },
+    "cave": {
+        "aura": "Abode Aura",
+        "rate": "Base Absorption (%)",
+        "extraRate": "Bonus Absorption (%)",
+        "stoneQuality": "Aura Stone Quality"
+    },
+    "tuna": {
+        "group_artifact": "Curio Bonuses",
+        "artifactBlue": "Blue Curio",
+        "artifactPurple": "Purple Curio",
+        "artifactGold": "Gold Curio",
+        "artifactRed": "Red Curio",
+        "group_other": "Other Bonuses",
+        "technique": "Technique",
+        "friend": "Immortals",
+        "starMark": "Star Mark",
+        "rift": "Astral Rift",
+        "rift_hint": "Max 14%",
+        "group_count": "Extra Respira Attempts (Base 10)",
+        "countBlue": "Blue Curio",
+        "countPurple": "Purple Curio",
+        "countTechnique": "Technique",
+        "countFriend": "Immortals"
+    },
+    "pills": {
+        "group_count": "Daily Pills Used (Integer)",
+        "totalLimit": "Total Pill Limit",
+        "countBlue": "Blue Pills",
+        "countPurple": "Purple Pills",
+        "countGold": "Gold Pills",
+        "group_exp": "EXP per Pill (Integer)",
+        "expBlue": "Blue Pill EXP",
+        "expPurple": "Purple Pill EXP",
+        "expGold": "Gold Pill EXP",
+        "expRed": "Red Pill EXP"
+    },
+    "treasure": {
+        "bottle": "Star Bottle",
+        "mirror": "Twin Mirror",
+        "chenZhu": "Dustless Pearl",
+        "star": "Stars",
+        "transmute": "Skin",
+        "chanceBonus": "Fate +100",
+        "convertQuality": "Convert Quality",
+        "quality_wgb": "White / Green / Blue",
+        "quality_purple": "Purple",
+        "quality_gold": "Gold",
+        "subOnlyBadge": "Sub Path Only"
+    },
+    "hualingtai": {
+        "quality": "Platform Quality",
+        "expLevel": "EXP Level",
+        "qualityLevel": "Quality Level",
+        "surgeLevel": "Surge Level",
+        "expPerLevel4Pct": "4% EXP per Level",
+        "isMaxRealm": "Highest Realm (+50%)"
+    },
     "wanyao": {
+        "weeklyCount": "Weekly Obtained",
         "mode": "Fruit Usage",
         "mode_eat": "Use Immediately",
         "mode_save": "Save Up"
+    },
+    "artifacts": {
+        "row_tuna": "Respira",
+        "tunaEpiphanyEffect": "Epiphany Effect (%)",
+        "tunaDoubleProb": "Double Chance (%)",
+        "tunaBonus": "Bonus Yield (%)",
+        "row_stone": "Aura Stone",
+        "stoneAuraEffect": "Aura Absorption (%)",
+        "stoneExtraYield": "Extra Yield (%)",
+        "stoneExtraSpeed": "Extra Speed (%)",
+        "row_subInd": "Sub Independent",
+        "subIndSpeed": "Speed (%)",
+        "subIndAmp": "Amplify (%)",
+        "row_fuze": "Fortune Gourd",
+        "fuzeExtraBase": "Extra Base EXP (%)",
+        "fuzeAmp": "Amplify (%)",
+        "fuzeCritProb": "Crit Chance (%)"
     }
 }

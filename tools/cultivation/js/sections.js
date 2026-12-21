@@ -6,6 +6,7 @@ import {
     createCheckbox,
     createText
 } from '../../../shared/js/components.js';
+import { t } from '../../../shared/js/i18n.js';
 
 /** 輔助函式：建立帶有樣式 class 的 div 容器並塞入子節點 */
 function el(tag = 'div', className = '', children = []) {
@@ -24,11 +25,14 @@ function divider() {
     return hr;
 }
 
-/** 輔助函式：產生下拉選單 options（數值範圍） */
-function rangeOptions(min, max, suffix = '') {
+/** 輔助函式：產生下拉選單 options（數值範圍，支援多語系格式） */
+function rangeOptions(min, max, suffix = '', unitKey = '') {
     const list = [];
     for (let i = min; i <= max; i++) {
-        list.push({ value: String(i), label: `${i}${suffix}` });
+        list.push({
+            value: String(i),
+            label: unitKey ? t(unitKey, { n: i }) : `${i}${suffix}`
+        });
     }
     return list;
 }
@@ -42,15 +46,13 @@ const QUALITY_OPTIONS = [
     { value: 'red', label: '紅', labelKey: 'quality.red' }
 ];
 
-const STAR_OPTIONS_8 = [
-    { value: 'none', label: '無' },
-    ...rangeOptions(0, 8, ' 星')
-];
-
-const STAR_OPTIONS_5 = [
-    { value: 'none', label: '無' },
-    ...rangeOptions(0, 5, ' 星')
-];
+/** 動態產生星數選項（依當前語系顯示「無 / None」、「X 星 / X★」） */
+function getStarOptions(max) {
+    return [
+        { value: 'none', label: '無', labelKey: 'common.none' },
+        ...rangeOptions(0, max, ' 星', 'common.star_fmt')
+    ];
+}
 
 /**
  * 渲染修為計算機的 8 大折疊區塊至指定容器
@@ -66,6 +68,10 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         { value: 'late', label: '後期', labelKey: 'stage.late' }
     ];
 
+    const starOptions8 = getStarOptions(8);
+    const starOptions5 = getStarOptions(5);
+    const levelOptions30 = rangeOptions(0, 30, ' 級', 'common.level_fmt');
+
     // 01 目標境界與指定天數（預設展開）
     const block01 = createCollapsibleBlock({
         badge: '01',
@@ -76,42 +82,49 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         children: [
             createSelectField({
                 id: 'calc-direction',
+                labelKey: 'target.calcDirection',
                 label: '主要計算方向',
                 bind: 'target.calcDirection',
                 options: [
-                    { value: 'main', label: '主修' },
-                    { value: 'sub', label: '輔修' },
-                    { value: 'third', label: '第三方向' },
-                    { value: 'fourth', label: '第四方向' }
+                    { value: 'main', label: '主修', labelKey: 'dir.main' },
+                    { value: 'sub', label: '輔修', labelKey: 'dir.sub' },
+                    { value: 'third', label: '第三方向', labelKey: 'dir.third' },
+                    { value: 'fourth', label: '第四方向', labelKey: 'dir.fourth' }
                 ]
             }),
             createSelectField({
                 id: 'target-realm',
+                labelKey: 'target.realm',
                 label: '目標境界',
                 bind: 'target.realm',
                 options: realmOptions
             }),
             createSelectField({
                 id: 'target-stage',
+                labelKey: 'target.stage',
                 label: '目標階段',
                 bind: 'target.stage',
                 options: stageOptions
             }),
             createNumberField({
                 id: 'target-percent',
+                labelKey: 'target.percent',
                 label: '目標修為',
                 bindPct: 'target.percent',
                 suffix: '%',
                 min: 0,
                 step: 0.1,
+                hintKey: 'target.percent_hint',
                 hint: '支援輸入超過 100%'
             }),
             createNumberField({
                 id: 'calc-days',
+                labelKey: 'target.calcDays',
                 label: '指定計算天數 (模式 B)',
                 bind: 'target.calcDays',
                 min: 0,
                 step: 1,
+                hintKey: 'target.calcDays_hint',
                 hint: '填 0 仍會計入背包存貨'
             })
         ]
@@ -119,10 +132,10 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
 
     // 02 修練進度（固定 4 排）
     const directions = [
-        { key: 'main', label: '主修' },
-        { key: 'sub', label: '輔修' },
-        { key: 'third', label: '第三方向' },
-        { key: 'fourth', label: '第四方向' }
+        { key: 'main', label: '主修', labelKey: 'dir.main' },
+        { key: 'sub', label: '輔修', labelKey: 'dir.sub' },
+        { key: 'third', label: '第三方向', labelKey: 'dir.third' },
+        { key: 'fourth', label: '第四方向', labelKey: 'dir.fourth' }
     ];
 
     const dirChildren = [];
@@ -130,22 +143,25 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         if (idx > 0) dirChildren.push(divider());
 
         dirChildren.push(
-            createText({ variant: 'row', text: d.label }),
+            createText({ variant: 'row', textKey: d.labelKey, text: d.label }),
             el('div', 'row-fields row-fields--grid', [
                 createSelectField({
                     id: `dir-${d.key}-realm`,
+                    labelKey: 'common.realm',
                     label: '境界',
                     bind: `directions.${d.key}.realm`,
                     options: realmOptions
                 }),
                 createSelectField({
                     id: `dir-${d.key}-stage`,
+                    labelKey: 'common.stage',
                     label: '階段',
                     bind: `directions.${d.key}.stage`,
                     options: stageOptions
                 }),
                 createNumberField({
                     id: `dir-${d.key}-pct`,
+                    labelKey: 'common.current',
                     label: '當前',
                     bindPct: `directions.${d.key}.percent`,
                     suffix: '%',
@@ -173,11 +189,12 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         open: false,
         metaId: 'meta-cave',
         children: [
-            createNumberField({ id: 'cave-aura', label: '洞府靈氣', bind: 'cave.aura', min: 0 }),
-            createNumberField({ id: 'cave-rate', label: '基礎吸收率 (%)', bindPct: 'cave.rate', min: 0, step: 0.1 }),
-            createNumberField({ id: 'cave-extra', label: '額外吸收率 (%)', bindPct: 'cave.extraRate', min: 0, step: 0.1 }),
+            createNumberField({ id: 'cave-aura', labelKey: 'cave.aura', label: '洞府靈氣', bind: 'cave.aura', min: 0 }),
+            createNumberField({ id: 'cave-rate', labelKey: 'cave.rate', label: '基礎吸收率 (%)', bindPct: 'cave.rate', min: 0, step: 0.1 }),
+            createNumberField({ id: 'cave-extra', labelKey: 'cave.extraRate', label: '額外吸收率 (%)', bindPct: 'cave.extraRate', min: 0, step: 0.1 }),
             createSelectField({
                 id: 'stone-quality',
+                labelKey: 'cave.stoneQuality',
                 label: '納靈石品質',
                 bind: 'cave.stoneQuality',
                 options: QUALITY_OPTIONS
@@ -194,28 +211,36 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         metaId: 'meta-tuna',
         bodyClass: 'block-body-stack',
         children: [
-            createText({ variant: 'sub', text: '古寶加成' }),
+            createText({ variant: 'sub', textKey: 'tuna.group_artifact', text: '古寶加成' }),
             el('div', 'field-grid', [
-                createNumberField({ label: '藍古寶', bindPct: 'tuna.artifactBlue', step: 0.1 }),
-                createNumberField({ label: '紫古寶', bindPct: 'tuna.artifactPurple', step: 0.1 }),
-                createNumberField({ label: '金古寶', bindPct: 'tuna.artifactGold', step: 0.1 }),
-                createNumberField({ label: '紅古寶', bindPct: 'tuna.artifactRed', step: 0.1 })
+                createNumberField({ labelKey: 'tuna.artifactBlue', label: '藍古寶', bindPct: 'tuna.artifactBlue', step: 0.1 }),
+                createNumberField({ labelKey: 'tuna.artifactPurple', label: '紫古寶', bindPct: 'tuna.artifactPurple', step: 0.1 }),
+                createNumberField({ labelKey: 'tuna.artifactGold', label: '金古寶', bindPct: 'tuna.artifactGold', step: 0.1 }),
+                createNumberField({ labelKey: 'tuna.artifactRed', label: '紅古寶', bindPct: 'tuna.artifactRed', step: 0.1 })
             ]),
             divider(),
-            createText({ variant: 'sub', text: '其他來源加成' }),
+            createText({ variant: 'sub', textKey: 'tuna.group_other', text: '其他來源加成' }),
             el('div', 'field-grid', [
-                createNumberField({ label: '功法', bindPct: 'tuna.technique', step: 0.1 }),
-                createNumberField({ label: '仙友', bindPct: 'tuna.friend', step: 0.1 }),
-                createNumberField({ label: '星痕', bindPct: 'tuna.starMark', step: 0.1 }),
-                createNumberField({ label: '仙界裂縫', bindPct: 'tuna.rift', max: 14, step: 0.1, hint: '上限 14%' })
+                createNumberField({ labelKey: 'tuna.technique', label: '功法', bindPct: 'tuna.technique', step: 0.1 }),
+                createNumberField({ labelKey: 'tuna.friend', label: '仙友', bindPct: 'tuna.friend', step: 0.1 }),
+                createNumberField({ labelKey: 'tuna.starMark', label: '星痕', bindPct: 'tuna.starMark', step: 0.1 }),
+                createNumberField({
+                    labelKey: 'tuna.rift',
+                    label: '仙界裂縫',
+                    bindPct: 'tuna.rift',
+                    max: 14,
+                    step: 0.1,
+                    hintKey: 'tuna.rift_hint',
+                    hint: '上限 14%'
+                })
             ]),
             divider(),
-            createText({ variant: 'sub', text: '額外吐納次數（基礎 10 次）' }),
+            createText({ variant: 'sub', textKey: 'tuna.group_count', text: '額外吐納次數（基礎 10 次）' }),
             el('div', 'field-grid', [
-                createNumberField({ label: '藍古寶次數', bind: 'tuna.countBlue', min: 0, step: 1 }),
-                createNumberField({ label: '紫古寶次數', bind: 'tuna.countPurple', min: 0, step: 1 }),
-                createNumberField({ label: '功法次數', bind: 'tuna.countTechnique', min: 0, step: 1 }),
-                createNumberField({ label: '仙友次數', bind: 'tuna.countFriend', min: 0, step: 1 })
+                createNumberField({ labelKey: 'tuna.countBlue', label: '藍古寶次數', bind: 'tuna.countBlue', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'tuna.countPurple', label: '紫古寶次數', bind: 'tuna.countPurple', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'tuna.countTechnique', label: '功法次數', bind: 'tuna.countTechnique', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'tuna.countFriend', label: '仙友次數', bind: 'tuna.countFriend', min: 0, step: 1 })
             ])
         ]
     });
@@ -229,20 +254,20 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         metaId: 'meta-pills',
         bodyClass: 'block-body-stack',
         children: [
-            createText({ variant: 'sub', text: '每日使用數量（整數）' }),
+            createText({ variant: 'sub', textKey: 'pills.group_count', text: '每日使用數量（整數）' }),
             el('div', 'field-grid', [
-                createNumberField({ label: '可服藥總次數', bind: 'pills.totalLimit', min: 0, step: 1 }),
-                createNumberField({ label: '藍丹數量', bind: 'pills.countBlue', min: 0, step: 1 }),
-                createNumberField({ label: '紫丹數量', bind: 'pills.countPurple', min: 0, step: 1 }),
-                createNumberField({ label: '金丹數量', bind: 'pills.countGold', min: 0, step: 1 })
+                createNumberField({ labelKey: 'pills.totalLimit', label: '可服藥總次數', bind: 'pills.totalLimit', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'pills.countBlue', label: '藍丹數量', bind: 'pills.countBlue', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'pills.countPurple', label: '紫丹數量', bind: 'pills.countPurple', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'pills.countGold', label: '金丹數量', bind: 'pills.countGold', min: 0, step: 1 })
             ]),
             divider(),
-            createText({ variant: 'sub', text: '各品質單顆修為（整數）' }),
+            createText({ variant: 'sub', textKey: 'pills.group_exp', text: '各品質單顆修為（整數）' }),
             el('div', 'field-grid', [
-                createNumberField({ label: '藍丹修為', bind: 'pills.expBlue', min: 0, step: 1 }),
-                createNumberField({ label: '紫丹修為', bind: 'pills.expPurple', min: 0, step: 1 }),
-                createNumberField({ label: '金丹修為', bind: 'pills.expGold', min: 0, step: 1 }),
-                createNumberField({ label: '紅丹修為', bind: 'pills.expRed', min: 0, step: 1 })
+                createNumberField({ labelKey: 'pills.expBlue', label: '藍丹修為', bind: 'pills.expBlue', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'pills.expPurple', label: '紫丹修為', bind: 'pills.expPurple', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'pills.expGold', label: '金丹修為', bind: 'pills.expGold', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'pills.expRed', label: '紅丹修為', bind: 'pills.expRed', min: 0, step: 1 })
             ])
         ]
     });
@@ -257,39 +282,40 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         bodyClass: 'block-body-stack',
         children: [
             el('div', 'aligned-rows', [
-                createText({ variant: 'row', text: '星海瓶' }),
+                createText({ variant: 'row', textKey: 'treasure.bottle', text: '星海瓶' }),
                 el('div', 'row-fields', [
-                    createSelectField({ label: '星數', bind: 'treasures.bottle.star', options: STAR_OPTIONS_8 }),
-                    createCheckbox({ label: '幻化', bindBool: 'treasures.bottle.transmute' }),
-                    createCheckbox({ label: '機緣 +100', bindBool: 'treasures.bottle.chanceBonus' }),
+                    createSelectField({ labelKey: 'treasure.star', label: '星數', bind: 'treasures.bottle.star', options: starOptions8 }),
+                    createCheckbox({ labelKey: 'treasure.transmute', label: '幻化', bindBool: 'treasures.bottle.transmute' }),
+                    createCheckbox({ labelKey: 'treasure.chanceBonus', label: '機緣 +100', bindBool: 'treasures.bottle.chanceBonus' }),
                     createSelectField({
+                        labelKey: 'treasure.convertQuality',
                         label: '轉化丹藥品質',
                         bind: 'treasures.bottle.convertQuality',
                         options: [
-                            { value: 'wgb', label: '白 / 綠 / 藍丹' },
-                            { value: 'purple', label: '紫丹' },
-                            { value: 'gold', label: '金丹' }
+                            { value: 'wgb', label: '白 / 綠 / 藍丹', labelKey: 'treasure.quality_wgb' },
+                            { value: 'purple', label: '紫丹', labelKey: 'treasure.quality_purple' },
+                            { value: 'gold', label: '金丹', labelKey: 'treasure.quality_gold' }
                         ]
                     })
                 ]),
 
                 divider(),
 
-                createText({ variant: 'row', text: '雙星鏡' }),
+                createText({ variant: 'row', textKey: 'treasure.mirror', text: '雙星鏡' }),
                 el('div', 'row-fields', [
-                    createSelectField({ label: '星數', bind: 'treasures.mirror.star', options: STAR_OPTIONS_8 }),
-                    createCheckbox({ label: '幻化', bindBool: 'treasures.mirror.transmute' }),
-                    createCheckbox({ label: '機緣 +100', bindBool: 'treasures.mirror.chanceBonus' })
+                    createSelectField({ labelKey: 'treasure.star', label: '星數', bind: 'treasures.mirror.star', options: starOptions8 }),
+                    createCheckbox({ labelKey: 'treasure.transmute', label: '幻化', bindBool: 'treasures.mirror.transmute' }),
+                    createCheckbox({ labelKey: 'treasure.chanceBonus', label: '機緣 +100', bindBool: 'treasures.mirror.chanceBonus' })
                 ]),
 
                 divider(),
 
-                createText({ variant: 'row', text: '逆塵珠' }),
+                createText({ variant: 'row', textKey: 'treasure.chenZhu', text: '逆塵珠' }),
                 el('div', 'row-fields', [
-                    createSelectField({ label: '星數', bind: 'treasures.chenZhu.star', options: STAR_OPTIONS_5 }),
-                    createCheckbox({ label: '幻化', bindBool: 'treasures.chenZhu.transmute' }),
-                    createCheckbox({ label: '機緣 +100', bindBool: 'treasures.chenZhu.chanceBonus' }),
-                    createText({ variant: 'badge', text: '僅作用於輔修' })
+                    createSelectField({ labelKey: 'treasure.star', label: '星數', bind: 'treasures.chenZhu.star', options: starOptions5 }),
+                    createCheckbox({ labelKey: 'treasure.transmute', label: '幻化', bindBool: 'treasures.chenZhu.transmute' }),
+                    createCheckbox({ labelKey: 'treasure.chanceBonus', label: '機緣 +100', bindBool: 'treasures.chenZhu.chanceBonus' }),
+                    createText({ variant: 'badge', textKey: 'treasure.subOnlyBadge', text: '僅作用於輔修' })
                 ])
             ])
         ]
@@ -305,15 +331,15 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         bodyClass: 'block-body-stack',
         children: [
             el('div', 'field-grid', [
-                createSelectField({ label: '化靈台品質', bind: 'hualingtai.quality', options: QUALITY_OPTIONS }),
-                createSelectField({ label: '修為等級', bind: 'hualingtai.expLevel', options: rangeOptions(0, 30, ' 級') }),
-                createSelectField({ label: '品質等級', bind: 'hualingtai.qualityLevel', options: rangeOptions(0, 30, ' 級') }),
-                createSelectField({ label: '靈湧等級', bind: 'hualingtai.surgeLevel', options: rangeOptions(0, 30, ' 級') }),
+                createSelectField({ labelKey: 'hualingtai.quality', label: '化靈台品質', bind: 'hualingtai.quality', options: QUALITY_OPTIONS }),
+                createSelectField({ labelKey: 'hualingtai.expLevel', label: '修為等級', bind: 'hualingtai.expLevel', options: levelOptions30 }),
+                createSelectField({ labelKey: 'hualingtai.qualityLevel', label: '品質等級', bind: 'hualingtai.qualityLevel', options: levelOptions30 }),
+                createSelectField({ labelKey: 'hualingtai.surgeLevel', label: '靈湧等級', bind: 'hualingtai.surgeLevel', options: levelOptions30 }),
                 createNumberField({
                     id: 'wanyao-weekly',
                     labelKey: 'wanyao.weeklyCount',
                     label: '每週取得數量',
-                    bind: 'wanYao.weeklyCount', // ← 必須跟 calculator.js 一模一樣
+                    bind: 'wanYao.weeklyCount',
                     min: 0,
                     step: 1
                 }),
@@ -329,8 +355,8 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
                 })
             ]),
             el('div', 'check-row', [
-                createCheckbox({ label: '修為每次升級 4%', bindBool: 'hualingtai.expPerLevel4Pct' }),
-                createCheckbox({ label: '當前最高境界 (+50%)', bindBool: 'hualingtai.isMaxRealm' })
+                createCheckbox({ labelKey: 'hualingtai.expPerLevel4Pct', label: '修為每次升級 4%', bindBool: 'hualingtai.expPerLevel4Pct' }),
+                createCheckbox({ labelKey: 'hualingtai.isMaxRealm', label: '當前最高境界 (+50%)', bindBool: 'hualingtai.isMaxRealm' })
             ])
         ]
     });
@@ -345,37 +371,37 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         bodyClass: 'block-body-stack',
         children: [
             el('div', 'aligned-rows', [
-                createText({ variant: 'row', text: '吐納' }),
+                createText({ variant: 'row', textKey: 'artifacts.row_tuna', text: '吐納' }),
                 el('div', 'row-fields', [
-                    createNumberField({ label: '頓悟效果 (%)', bindPct: 'artifacts.tunaEpiphanyEffect', step: 0.1 }),
-                    createNumberField({ label: '雙倍機率 (%)', bindPct: 'artifacts.tunaDoubleProb', step: 0.1 }),
-                    createNumberField({ label: '額外加成 (%)', bindPct: 'artifacts.tunaBonus', step: 0.1 })
+                    createNumberField({ labelKey: 'artifacts.tunaEpiphanyEffect', label: '頓悟效果 (%)', bindPct: 'artifacts.tunaEpiphanyEffect', step: 0.1 }),
+                    createNumberField({ labelKey: 'artifacts.tunaDoubleProb', label: '雙倍機率 (%)', bindPct: 'artifacts.tunaDoubleProb', step: 0.1 }),
+                    createNumberField({ labelKey: 'artifacts.tunaBonus', label: '額外加成 (%)', bindPct: 'artifacts.tunaBonus', step: 0.1 })
                 ]),
 
                 divider(),
 
-                createText({ variant: 'row', text: '納靈石' }),
+                createText({ variant: 'row', textKey: 'artifacts.row_stone', text: '納靈石' }),
                 el('div', 'row-fields', [
-                    createNumberField({ label: '吸收靈氣效果 (%)', bindPct: 'artifacts.stoneAuraEffect', step: 0.1 }),
-                    createNumberField({ label: '額外收益 (%)', bindPct: 'artifacts.stoneExtraYield', step: 0.1 }),
-                    createNumberField({ label: '額外修練速度 (%)', bindPct: 'artifacts.stoneExtraSpeed', step: 0.1 })
+                    createNumberField({ labelKey: 'artifacts.stoneAuraEffect', label: '吸收靈氣效果 (%)', bindPct: 'artifacts.stoneAuraEffect', step: 0.1 }),
+                    createNumberField({ labelKey: 'artifacts.stoneExtraYield', label: '額外收益 (%)', bindPct: 'artifacts.stoneExtraYield', step: 0.1 }),
+                    createNumberField({ labelKey: 'artifacts.stoneExtraSpeed', label: '額外修練速度 (%)', bindPct: 'artifacts.stoneExtraSpeed', step: 0.1 })
                 ]),
 
                 divider(),
 
-                createText({ variant: 'row', text: '輔修獨立修練' }),
+                createText({ variant: 'row', textKey: 'artifacts.row_subInd', text: '輔修獨立修練' }),
                 el('div', 'row-fields', [
-                    createNumberField({ label: '修練速度 (%)', bindPct: 'artifacts.subIndSpeed', step: 0.1 }),
-                    createNumberField({ label: '效果放大 (%)', bindPct: 'artifacts.subIndAmp', step: 0.1 })
+                    createNumberField({ labelKey: 'artifacts.subIndSpeed', label: '修練速度 (%)', bindPct: 'artifacts.subIndSpeed', step: 0.1 }),
+                    createNumberField({ labelKey: 'artifacts.subIndAmp', label: '效果放大 (%)', bindPct: 'artifacts.subIndAmp', step: 0.1 })
                 ]),
 
                 divider(),
 
-                createText({ variant: 'row', text: '福澤葫蘆' }),
+                createText({ variant: 'row', textKey: 'artifacts.row_fuze', text: '福澤葫蘆' }),
                 el('div', 'row-fields', [
-                    createNumberField({ label: '額外基礎修為 (%)', bindPct: 'artifacts.fuzeExtraBase', step: 0.1 }),
-                    createNumberField({ label: '效果放大 (%)', bindPct: 'artifacts.fuzeAmp', step: 0.1 }),
-                    createNumberField({ label: '爆擊機率 (%)', bindPct: 'artifacts.fuzeCritProb', step: 0.1 })
+                    createNumberField({ labelKey: 'artifacts.fuzeExtraBase', label: '額外基礎修為 (%)', bindPct: 'artifacts.fuzeExtraBase', step: 0.1 }),
+                    createNumberField({ labelKey: 'artifacts.fuzeAmp', label: '效果放大 (%)', bindPct: 'artifacts.fuzeAmp', step: 0.1 }),
+                    createNumberField({ labelKey: 'artifacts.fuzeCritProb', label: '爆擊機率 (%)', bindPct: 'artifacts.fuzeCritProb', step: 0.1 })
                 ])
             ])
         ]

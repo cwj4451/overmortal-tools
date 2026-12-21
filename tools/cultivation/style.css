@@ -61,6 +61,21 @@
     overflow-wrap: anywhere;
 }
 
+/* 02 修練進度：右側 3 欄比例固定，讓 4 排切齊 */
+.aligned-rows .row-fields--grid {
+    display: grid;
+    grid-template-columns:
+        minmax(calc(8ch + 36px), max-content) minmax(calc(8ch + 36px), max-content) minmax(calc(8ch + 28px), 14ch);
+    align-items: end;
+    gap: 10px 14px;
+}
+
+.aligned-rows .row-fields--grid select {
+    width: 100%;
+    min-width: calc(8ch + 36px);
+    max-width: max-content;
+}
+
 /* ===== 3. 可折疊區塊容器與外框 (<details>) ===== */
 .blocks-stack,
 .sections-stack {
@@ -225,35 +240,40 @@
     margin: 2px 0;
 }
 
-/* ===== 5. 表單元件寬度規範（下拉選單、一般數值、百分比） ===== */
-/* 所有下拉選單：依內容自適應寬度 */
+/* ===== 5. 表單元件寬度規範（下拉選單、文字、數值、百分比） ===== */
+/* 所有下拉選單：至少容納 8 個半形字元（加上 padding 與右側箭頭空間） */
 .field-item select {
+    box-sizing: border-box;
     width: fit-content;
-    min-width: 5.5em;
+    min-width: calc(8ch + 36px);
     max-width: 100%;
 }
 
-/* 一般數值輸入框：動態縮放，上限容納 6 位數 + 小數點 + 2 位小數 */
+/* 一般文字與數值輸入框：至少容納 8 個半形字元，上限容納 14ch */
+.field-item input[type="text"],
 .field-item input[type="number"] {
+    box-sizing: border-box;
     width: 100%;
+    min-width: calc(8ch + 20px);
     max-width: 14ch;
-    min-width: 0;
     font-variant-numeric: tabular-nums;
 }
 
-/* 百分比輸入框：動態縮放，上限容納 4～5 字元 + 右側 '%' 符號 */
+/* 百分比輸入框：外框至少容納 8 個半形字元 + 右側 '%' 符號 */
 .input-unit {
     position: relative;
     display: flex;
     align-items: center;
+    box-sizing: border-box;
     width: 100%;
-    max-width: 10ch;
+    min-width: calc(8ch + 28px);
+    max-width: 14ch;
 }
 
 .input-unit input[type="number"] {
     width: 100%;
-    max-width: none;
     min-width: 0;
+    max-width: none;
     padding-right: 24px;
     font-variant-numeric: tabular-nums;
 }
@@ -350,19 +370,6 @@
     min-width: 0;
 }
 
-/* 02 修練進度：右側 3 欄比例固定，讓 4 排切齊 */
-.aligned-rows .row-fields--grid {
-    display: grid;
-    grid-template-columns: minmax(110px, max-content) minmax(100px, max-content) minmax(80px, 10ch);
-    align-items: end;
-    gap: 10px 14px;
-}
-
-.aligned-rows .row-fields--grid select {
-    width: 100%;
-    max-width: max-content;
-    min-width: 0;
-}
 
 /* ===== 8. 手機版 RWD 斷點（<= 600px） ===== */
 @media (max-width: 600px) {

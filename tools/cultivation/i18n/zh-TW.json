@@ -1,4 +1,22 @@
 {
+    "block": {
+        "target": "目標境界與指定天數",
+        "directions": "修練進度",
+        "cave": "洞府",
+        "tuna": "吐納",
+        "pills": "丹藥",
+        "treasures": "至寶",
+        "hualingtai": "化靈台",
+        "artifacts": "崑崙古寶"
+    },
+    "quality": {
+        "white": "白",
+        "green": "綠",
+        "blue": "藍",
+        "purple": "紫",
+        "gold": "金",
+        "red": "紅"
+    },
     "meta": {
         "cave": "修練: {afk} /日 · 納靈石: {stone} /日",
         "tuna": "期望 {val} /日",
@@ -9,9 +27,107 @@
         "hualingtai_eat": "單顆: {single} · 每日: {daily} /日",
         "hualingtai_save": "單顆: {single} (存著)"
     },
+    "common": {
+        "none": "無",
+        "star_fmt": "{n} 星",
+        "level_fmt": "{n} 級",
+        "realm": "境界",
+        "stage": "階段",
+        "current": "當前"
+    },
+    "dir": {
+        "main": "主修",
+        "sub": "輔修",
+        "third": "第三方向",
+        "fourth": "第四方向"
+    },
+    "target": {
+        "calcDirection": "主要計算方向",
+        "realm": "目標境界",
+        "stage": "目標階段",
+        "percent": "目標修為",
+        "percent_hint": "支援輸入超過 100%",
+        "calcDays": "指定計算天數 (模式 B)",
+        "calcDays_hint": "填 0 仍會計入背包存貨"
+    },
+    "cave": {
+        "aura": "洞府靈氣",
+        "rate": "基礎吸收率 (%)",
+        "extraRate": "額外吸收率 (%)",
+        "stoneQuality": "納靈石品質"
+    },
+    "tuna": {
+        "group_artifact": "古寶加成",
+        "artifactBlue": "藍古寶",
+        "artifactPurple": "紫古寶",
+        "artifactGold": "金古寶",
+        "artifactRed": "紅古寶",
+        "group_other": "其他來源加成",
+        "technique": "功法",
+        "friend": "仙友",
+        "starMark": "星痕",
+        "rift": "仙界裂縫",
+        "rift_hint": "上限 14%",
+        "group_count": "額外吐納次數（基礎 10 次）",
+        "countBlue": "藍古寶次數",
+        "countPurple": "紫古寶次數",
+        "countTechnique": "功法次數",
+        "countFriend": "仙友次數"
+    },
+    "pills": {
+        "group_count": "每日使用數量（整數）",
+        "totalLimit": "可服藥總次數",
+        "countBlue": "藍丹數量",
+        "countPurple": "紫丹數量",
+        "countGold": "金丹數量",
+        "group_exp": "各品質單顆修為（整數）",
+        "expBlue": "藍丹修為",
+        "expPurple": "紫丹修為",
+        "expGold": "金丹修為",
+        "expRed": "紅丹修為"
+    },
+    "treasure": {
+        "bottle": "星海瓶",
+        "mirror": "雙星鏡",
+        "chenZhu": "逆塵珠",
+        "star": "星數",
+        "transmute": "幻化",
+        "chanceBonus": "機緣 +100",
+        "convertQuality": "轉化丹藥品質",
+        "quality_wgb": "白 / 綠 / 藍丹",
+        "quality_purple": "紫丹",
+        "quality_gold": "金丹",
+        "subOnlyBadge": "僅作用於輔修"
+    },
+    "hualingtai": {
+        "quality": "化靈台品質",
+        "expLevel": "修為等級",
+        "qualityLevel": "品質等級",
+        "surgeLevel": "靈湧等級",
+        "expPerLevel4Pct": "修為每次升級 4%",
+        "isMaxRealm": "當前最高境界 (+50%)"
+    },
     "wanyao": {
+        "weeklyCount": "每週取得數量",
         "mode": "萬妖果使用方式",
         "mode_eat": "有就吃",
         "mode_save": "存著"
+    },
+    "artifacts": {
+        "row_tuna": "吐納",
+        "tunaEpiphanyEffect": "頓悟效果 (%)",
+        "tunaDoubleProb": "雙倍機率 (%)",
+        "tunaBonus": "額外加成 (%)",
+        "row_stone": "納靈石",
+        "stoneAuraEffect": "吸收靈氣效果 (%)",
+        "stoneExtraYield": "額外收益 (%)",
+        "stoneExtraSpeed": "額外修練速度 (%)",
+        "row_subInd": "輔修獨立修練",
+        "subIndSpeed": "修練速度 (%)",
+        "subIndAmp": "效果放大 (%)",
+        "row_fuze": "福澤葫蘆",
+        "fuzeExtraBase": "額外基礎修為 (%)",
+        "fuzeAmp": "效果放大 (%)",
+        "fuzeCritProb": "爆擊機率 (%)"
     }
 }

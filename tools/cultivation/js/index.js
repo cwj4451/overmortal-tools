@@ -63,17 +63,21 @@ const DEFAULT_STATE = {
         isMaxRealm: false
     },
     artifacts: {
+        // 吐納
         tunaEpiphanyEffect: 0,
         tunaDoubleProb: 0,
         tunaBonus: 0,
-        stoneEffect: 0,
-        stoneExtra: 0,
-        stoneBonus: 0,
-        subSpeed: 0,
-        subAmplify: 0,
-        gourdBase: 0,
-        gourdCritProb: 0,
-        gourdCritMult: 0
+        // 納靈石
+        stoneAuraEffect: 0,
+        stoneExtraYield: 0,
+        stoneExtraSpeed: 0,
+        // 輔修獨立修練
+        subIndSpeed: 0,
+        subIndAmp: 0,
+        // 福澤葫蘆
+        fuzeExtraBase: 0,
+        fuzeAmp: 0,
+        fuzeCritProb: 0
     },
     wanYao: {
         mode: 'eat',        // 'eat' (有就吃) | 'save' (存著)
@@ -122,7 +126,7 @@ function partTotal(parts, key) {
 function updateSectionMetas(container, state, res = {}) {
     // 01：計算方向、目標境界、目標階段、目標修為
     const dirKey = state.mainDirection || state.target?.calcDirection || 'main';
-    const dirText = t(`direction.${dirKey}`);
+    const dirText = t(`dir.${dirKey}`);
     const realmId = state.target?.realmId ?? state.target?.realm ?? '';
     const stageId = state.target?.stageId ?? state.target?.stage ?? '';
     const realmText = realmId ? t(`realm.${realmId}`) : t('common.unselected');
@@ -272,14 +276,7 @@ function bindInputs(container, state, onUpdate) {
             value = el.value;
         }
 
-        // 如果抓到 undefined，直接擋掉不寫入 state，避免把原本的數值洗掉
-        if (value === undefined) {
-            console.warn('[bindInputs] 抓到 undefined，觸發元素是:', el);
-            return;
-        }
-
         setByPath(state, path, value);
-        console.log('[08 check]', path, value, '→ state:', state.artifacts);
 
         // 防抖（300ms）：避免連續打字時頻繁寫入 localStorage
         clearTimeout(saveTimer);

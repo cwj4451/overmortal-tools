@@ -5,6 +5,7 @@
         "footer": "純前端工具，所有設定自動儲存在您的瀏覽器中。"
     },
     "nav": {
+        "tools_label": "工具列表",
         "cultivation": "修為計算機"
     },
     "common": {

@@ -5,6 +5,7 @@
         "footer": "Client-side tool only. All settings are automatically saved in your browser."
     },
     "nav": {
+        "tools_label": "Tools",
         "cultivation": "Cultivation Calculator"
     },
     "common": {

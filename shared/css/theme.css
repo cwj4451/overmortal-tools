@@ -1,0 +1,182 @@
+/* shared/css/theme.css */
+
+:root {
+    /* 玄青墨玉色彩系統 */
+    --bg: #0e1314;
+    --bg-elev: #12181a;
+    --surface: #161d1f;
+    --surface-hover: #1c2629;
+    --border: #2c3b3f;
+    --border-open: #36494f;
+    --text: #e4ecea;
+    --muted: #8fa3a0;
+
+    /* 強調色 */
+    --accent: #52c4a8;
+    --accent-soft: rgba(82, 196, 168, 0.14);
+    --accent-2: #e6b85c;
+    --accent-2-soft: rgba(230, 184, 92, 0.14);
+
+    /* 字體與圓角規範 */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --radius-card: 12px;
+    --radius-nav: 10px;
+    --radius-input: 8px;
+    --radius-badge: 6px;
+    --radius-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text);
+}
+
+/* 大數字等寬對齊 */
+input[type="number"],
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 表單基礎樣式 */
+input[type="number"],
+input[type="text"],
+select,
+textarea {
+    width: 100%;
+    background-color: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-input);
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--accent);
+}
+
+/* 按鈕樣式 */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-input);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary {
+    background-color: var(--accent);
+    color: #0e1314;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.08);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-secondary:hover {
+    background-color: var(--surface-hover);
+}
+
+/* 原生 <dialog> 彈窗 */
+.modal-dialog {
+    width: min(92vw, 420px);
+    padding: 20px;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-open);
+    border-radius: 14px;
+}
+
+.modal-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.dialog-title {
+    margin: 0 0 16px;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.dialog-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-group label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.dialog-status {
+    margin: 0;
+    min-height: 18px;
+    font-size: 12px;
+    color: var(--accent);
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.loading-state,
+.error-state {
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.error-state {
+    color: var(--accent-2);
+}

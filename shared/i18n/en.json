@@ -1,4 +1,57 @@
 {
+    "site": {
+        "title": "Overmortal Tools",
+        "brand": "Overmortal Tools",
+        "footer": "Client-side tool only. All settings are automatically saved in your browser."
+    },
+    "nav": {
+        "cultivation": "Cultivation Calculator"
+    },
+    "common": {
+        "language": "Language",
+        "loading": "Loading...",
+        "load_error": "Failed to load tool. Please refresh the page.",
+        "cancel": "Cancel",
+        "submit": "Submit",
+        "current_realm": "Current Realm",
+        "target_realm": "Target Realm",
+        "days": "d",
+        "hours": "h",
+        "time_format": "{days}d {hours}h"
+    },
+    "feedback": {
+        "open_btn": "Feedback",
+        "title": "Feedback / Data Correction",
+        "type_label": "Type",
+        "type_bug": "Bug Report",
+        "type_data": "Data Correction",
+        "type_feature": "Feature Request",
+        "type_other": "Other",
+        "message_label": "Description",
+        "placeholder": "Please describe the issue or suggestion..."
+    },
+    "direction": {
+        "main": "Primary Path",
+        "sub": "Secondary Path",
+        "third": "3rd Path",
+        "fourth": "4th Path"
+    },
+    "stage": {
+        "single": "—",
+        "early": "Early",
+        "mid": "Mid",
+        "late": "Late",
+        "layer_1": "Layer 1",
+        "layer_2": "Layer 2",
+        "layer_3": "Layer 3",
+        "layer_4": "Layer 4",
+        "layer_5": "Layer 5",
+        "layer_6": "Layer 6",
+        "layer_7": "Layer 7",
+        "layer_8": "Layer 8",
+        "layer_9": "Layer 9",
+        "layer_10": "Layer 10"
+    },
     "realm": {
         "R0": "Mortal",
         "R1": "Connection",

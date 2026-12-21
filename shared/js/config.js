@@ -1,0 +1,14 @@
+// shared/js/config.js
+
+/**
+ * 全站公開設定與外部網址（統一在此管理，便於日後修改）
+ * 注意：切勿在此存放任何機密金鑰或 Webhook 網址
+ */
+export const SITE_CONFIG = Object.freeze({
+    externalLinks: Object.freeze({
+        github: 'https://github.com/你的帳號/overmortal-tools'
+    }),
+    api: Object.freeze({
+        feedback: '/api/feedback'
+    })
+});

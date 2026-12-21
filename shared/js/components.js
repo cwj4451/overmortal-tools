@@ -1,0 +1,233 @@
+// shared/js/components.js
+
+/**
+ * 內部共用：套用文字與 data-i18n 屬性（安全使用 textContent，杜絕 XSS）
+ */
+function applyText(el, textKey, fallbackText) {
+    if (textKey) el.setAttribute('data-i18n', textKey);
+    if (fallbackText !== undefined && fallbackText !== null) {
+        el.textContent = String(fallbackText);
+    }
+    return el;
+}
+
+/**
+ * 內部共用：建立欄位下方選填的備註文字
+ */
+function createOptionalHint(hintKey, hintText) {
+    if (!hintKey && !hintText) return null;
+    const span = document.createElement('span');
+    span.className = 'field-hint';
+    return applyText(span, hintKey, hintText);
+}
+
+/**
+ * 1. 數值輸入框（上方有說明、下方可選填備註）
+ */
+export function createNumberField({
+    id = '',
+    labelKey = '',
+    label = '',
+    hintKey = '',
+    hint = '',
+    value = 0,
+    min = 0,
+    max = undefined,
+    step = 'any',
+    bind = '',      // 對應 data-bind（直接存取 state）
+    bindPct = ''    // 對應 data-bind-pct（百分比 ↔ 小數自動換算）
+} = {}) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field-item';
+
+    const labelEl = document.createElement('label');
+    if (id) labelEl.setAttribute('for', id);
+    applyText(labelEl, labelKey, label);
+    wrap.appendChild(labelEl);
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    if (id) input.id = id;
+    if (min !== undefined) input.min = String(min);
+    if (max !== undefined) input.max = String(max);
+    if (step !== undefined) input.step = String(step);
+    input.value = String(value);
+
+    if (bind) input.dataset.bind = bind;
+    if (bindPct) input.dataset.bindPct = bindPct;
+    wrap.appendChild(input);
+
+    const hintEl = createOptionalHint(hintKey, hint);
+    if (hintEl) wrap.appendChild(hintEl);
+
+    return wrap;
+}
+
+/**
+ * 2. 下拉選單框（上方有說明、下方可選填備註）
+ * options 格式：[{ value: 'white', label: '白', labelKey: 'quality.white' }, ...]
+ */
+export function createSelectField({
+    id = '',
+    labelKey = '',
+    label = '',
+    hintKey = '',
+    hint = '',
+    options = [],
+    value = '',
+    bind = ''
+} = {}) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field-item';
+
+    const labelEl = document.createElement('label');
+    if (id) labelEl.setAttribute('for', id);
+    applyText(labelEl, labelKey, label);
+    wrap.appendChild(labelEl);
+
+    const select = document.createElement('select');
+    if (id) select.id = id;
+    if (bind) select.dataset.bind = bind;
+
+    for (const optDef of options) {
+        const opt = document.createElement('option');
+        opt.value = String(optDef.value);
+        applyText(opt, optDef.labelKey, optDef.label);
+        if (String(optDef.value) === String(value)) opt.selected = true;
+        select.appendChild(opt);
+    }
+    wrap.appendChild(select);
+
+    const hintEl = createOptionalHint(hintKey, hint);
+    if (hintEl) wrap.appendChild(hintEl);
+
+    return wrap;
+}
+
+/**
+ * 3. 圓角可折疊區塊（<details> + <summary>，內部自由傳入元件陣列）
+ */
+export function createCollapsibleBlock({
+    badge = '',
+    titleKey = '',
+    title = '',
+    open = false,
+    bodyClass = 'block-body', // 可傳入 'block-body' 或 'block-body-stack'
+    children = []
+} = {}) {
+    const details = document.createElement('details');
+    details.className = 'calc-block';
+    if (open) details.open = true;
+
+    const summary = document.createElement('summary');
+
+    const left = document.createElement('div');
+    left.className = 'summary-left';
+
+    if (badge) {
+        const badgeEl = document.createElement('span');
+        badgeEl.className = 'block-badge';
+        badgeEl.textContent = badge;
+        left.appendChild(badgeEl);
+    }
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'block-title';
+    applyText(titleEl, titleKey, title);
+    left.appendChild(titleEl);
+    summary.appendChild(left);
+
+    // 右側展開/收合箭頭 SVG（使用 createElementNS 嚴格相容 CSP）
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'block-chevron');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const poly = document.createElementNS(svgNS, 'polyline');
+    poly.setAttribute('points', '6 9 12 15 18 9');
+    svg.appendChild(poly);
+    summary.appendChild(svg);
+
+    details.appendChild(summary);
+
+    const body = document.createElement('div');
+    body.className = bodyClass;
+    for (const child of children) {
+        if (child instanceof Node) body.appendChild(child);
+    }
+    details.appendChild(body);
+
+    return details;
+}
+
+/**
+ * 4. 勾選按鈕（<label> 包覆 checkbox，點擊文字即可勾選）
+ */
+export function createCheckbox({
+    id = '',
+    labelKey = '',
+    label = '',
+    checked = false,
+    bindBool = ''
+} = {}) {
+    const labelEl = document.createElement('label');
+    labelEl.className = 'inline-check';
+
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    if (id) input.id = id;
+    input.checked = Boolean(checked);
+    if (bindBool) input.dataset.bindBool = bindBool;
+    labelEl.appendChild(input);
+
+    const textSpan = document.createElement('span');
+    applyText(textSpan, labelKey, label);
+    labelEl.appendChild(textSpan);
+
+    return labelEl;
+}
+
+/**
+ * 5. 工具列表的按鈕選項（供左側 Sidebar 動態渲染）
+ */
+export function createNavItem({
+    toolKey = '',
+    labelKey = '',
+    label = '',
+    active = false
+} = {}) {
+    const a = document.createElement('a');
+    a.href = `?tool=${encodeURIComponent(toolKey)}`;
+    a.className = active ? 'nav-item is-active' : 'nav-item';
+    a.dataset.nav = toolKey;
+    return applyText(a, labelKey, label);
+}
+
+/**
+ * 6. 各種文字元件（標題、備註、整列功能選項最左側的 title）
+ * variant: 'sub' | 'row' | 'hint' | 'badge' | 'block'
+ */
+export function createText({
+    variant = 'row',
+    textKey = '',
+    text = '',
+    tag = ''
+} = {}) {
+    const map = {
+        block: { defaultTag: 'span', className: 'block-title' },
+        sub: { defaultTag: 'div', className: 'sub-group-title' },
+        row: { defaultTag: 'span', className: 'treasure-name' }, // 整列最左側的 title
+        hint: { defaultTag: 'span', className: 'field-hint' },
+        badge: { defaultTag: 'span', className: 'field-badge-sub' }
+    };
+
+    const preset = map[variant] || map.row;
+    const el = document.createElement(tag || preset.defaultTag);
+    el.className = preset.className;
+    return applyText(el, textKey, text);
+}

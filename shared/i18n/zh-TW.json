@@ -26,6 +26,7 @@
         "type_bug": "Bug 回報",
         "type_data": "數值勘誤",
         "type_feature": "功能建議",
+        "type_other": "其他",
         "message_label": "內容描述",
         "placeholder": "請描述您遇到的問題或建議..."
     },

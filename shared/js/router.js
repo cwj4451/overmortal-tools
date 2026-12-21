@@ -1,5 +1,6 @@
 // shared/js/router.js
 import { detectLang, loadLanguage, applyTranslations, t } from './i18n.js';
+import { SITE_CONFIG } from './config.js';
 
 /**
  * 註冊所有允許載入的工具（嚴格白名單）
@@ -14,10 +15,30 @@ const TOOLS = Object.freeze({
 });
 
 const DEFAULT_TOOL = 'cultivation';
+const LANG_BADGE_MAP = Object.freeze({
+    'zh-TW': 'TW',
+    'zh-CN': 'CN',
+    en: 'EN'
+});
 
 let activeToolKey = null;
 let activeModule = null;
 let currentAbortController = null;
+
+/**
+ * 統一將 config.js 中的外部網址注入頁面 [data-external-link] 元素
+ */
+function applyExternalLinks() {
+    document.querySelectorAll('[data-external-link]').forEach((el) => {
+        const key = el.getAttribute('data-external-link');
+        const url = SITE_CONFIG.externalLinks[key];
+        if (url && /^https?:\/\//i.test(url)) {
+            el.setAttribute('href', url);
+        } else {
+            el.removeAttribute('href');
+        }
+    });
+}
 
 /**
  * 安全解析 HTML 片段：移除潛在危險標籤與內嵌事件屬性
@@ -95,9 +116,7 @@ export async function loadTool(requestedToolKey = null, params = new URLSearchPa
     if (!container) return;
 
     // 取消前一次尚未完成的載入請求（防止快速切換產生競態錯誤）
-    if (currentAbortController) {
-        currentAbortController.abort();
-    }
+    if (currentAbortController) currentAbortController.abort();
     currentAbortController = new AbortController();
     const { signal } = currentAbortController;
 
@@ -121,14 +140,10 @@ export async function loadTool(requestedToolKey = null, params = new URLSearchPa
             fetch(config.html, { signal, credentials: 'same-origin' })
         ]);
 
-        if (!htmlRes.ok) {
-            throw new Error(`HTTP ${htmlRes.status}`);
-        }
+        if (!htmlRes.ok) throw new Error(`HTTP ${htmlRes.status}`);
 
         const rawHtml = await htmlRes.text();
-        const fragment = sanitizeHtmlFragment(rawHtml);
-
-        container.replaceChildren(fragment);
+        container.replaceChildren(sanitizeHtmlFragment(rawHtml));
         applyTranslations(container);
 
         // 動態載入工具邏輯模組
@@ -158,15 +173,40 @@ export async function loadTool(requestedToolKey = null, params = new URLSearchPa
  * 綁定全站語系切換器與導覽攔截
  */
 function bindGlobalControls() {
-    const langSelect = document.getElementById('lang-select');
-    const params = new URLSearchParams(window.location.search);
-    const initialLang = detectLang(params);
+    applyExternalLinks();
 
-    if (langSelect) {
-        langSelect.value = initialLang;
-        langSelect.addEventListener('change', async (e) => {
-            const nextLang = e.target.value;
+    // 膠囊語系切換器
+    const langToggle = document.getElementById('btn-lang-toggle');
+    const langMenu = document.getElementById('lang-menu');
+    const langBadge = document.getElementById('lang-badge');
+    const initialLang = detectLang(new URLSearchParams(window.location.search));
+
+    const setBadge = (lang) => {
+        if (langBadge) langBadge.textContent = LANG_BADGE_MAP[lang] || 'TW';
+    };
+    setBadge(initialLang);
+
+    const closeLangMenu = () => {
+        if (langMenu) langMenu.hidden = true;
+        if (langToggle) langToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    if (langToggle && langMenu) {
+        langToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = langMenu.hidden;
+            langMenu.hidden = !willOpen;
+            langToggle.setAttribute('aria-expanded', String(willOpen));
+        });
+
+        langMenu.addEventListener('click', async (e) => {
+            const option = e.target.closest('li[data-lang]');
+            if (!option) return;
+            const nextLang = option.getAttribute('data-lang');
+            closeLangMenu();
+
             await loadLanguage(nextLang, activeToolKey);
+            setBadge(nextLang);
 
             // 更新網址參數 ?lang= 但不重新載入頁面
             const url = new URL(window.location.href);
@@ -178,9 +218,43 @@ function bindGlobalControls() {
                 activeModule.onLanguageChange(nextLang);
             }
         });
+
+        document.addEventListener('click', closeLangMenu);
     }
 
+    // 手機版抽屜式側邊欄
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const menuToggle = document.getElementById('btn-menu-toggle');
+
+    const closeSidebar = () => {
+        sidebar?.classList.remove('is-open');
+        if (backdrop) backdrop.hidden = true;
+        menuToggle?.setAttribute('aria-expanded', 'false');
+    };
+
+    if (menuToggle && sidebar && backdrop) {
+        menuToggle.addEventListener('click', () => {
+            const willOpen = !sidebar.classList.contains('is-open');
+            sidebar.classList.toggle('is-open', willOpen);
+            backdrop.hidden = !willOpen;
+            menuToggle.setAttribute('aria-expanded', String(willOpen));
+        });
+        backdrop.addEventListener('click', closeSidebar);
+    }
+
+    // 意見回饋彈窗（僅預留開關，串接最後實作）
+    const fbDialog = document.getElementById('feedback-dialog');
+    document.getElementById('btn-open-feedback')?.addEventListener('click', () => {
+        closeSidebar();
+        fbDialog?.showModal();
+    });
+    document.getElementById('btn-close-feedback')?.addEventListener('click', () => {
+        fbDialog?.close();
+    });
+
     // 攔截站內 [data-nav] 連結，實現無刷新單頁切換
+    // 站內單頁路由攔截
     document.addEventListener('click', (e) => {
         const link = e.target.closest('a[data-nav]');
         if (!link) return;
@@ -188,6 +262,7 @@ function bindGlobalControls() {
         if (!Object.prototype.hasOwnProperty.call(TOOLS, targetTool)) return;
 
         e.preventDefault();
+        closeSidebar();
         const url = new URL(window.location.href);
         url.searchParams.set('tool', targetTool);
         window.history.pushState({}, '', url);
@@ -196,8 +271,7 @@ function bindGlobalControls() {
 
     // 支援瀏覽器上一頁 / 下一頁
     window.addEventListener('popstate', () => {
-        const nextParams = new URLSearchParams(window.location.search);
-        loadTool(null, nextParams);
+        loadTool(null, new URLSearchParams(window.location.search));
     });
 }
 

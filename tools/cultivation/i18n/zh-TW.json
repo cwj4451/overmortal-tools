@@ -1,4 +1,21 @@
 {
+    "kpi": {
+        "dailyTotal": "每日總修為（主計算方向）",
+        "daily_pct_fmt": "佔當前境界 {pct}%",
+        "forecast": "進度預估",
+        "modeTarget": "目標倒數",
+        "modeDays": "指定天數",
+        "need_exp": "還需 {val}",
+        "saved_fruits": "可存 {n} 顆萬妖果",
+        "overflow_exp": "溢出 {val}",
+        "need_daily": "請輸入修為來源",
+        "days_forecast": "{days} 天後：{pct}"
+    },
+    "status": {
+        "normal": "正常",
+        "overflow": "已達標/溢出",
+        "reached": "已達標"
+    },
     "block": {
         "target": "目標境界與指定天數",
         "directions": "修練進度",
@@ -19,10 +36,9 @@
     },
     "meta": {
         "cave": "修練: {afk} /日 · 納靈石: {stone} /日",
-        "tuna": "期望 {val} /日",
+        "tuna": "單次期望: {single} · 每日總期望: {daily}/日",
         "pills": "{val} /日",
         "treasures": "紅丹: {red} /日 ({count}顆) · 珠子: {bead} /日",
-        "hualingtai": "單顆 {val}",
         "artifacts": "輔修被動 {val} /日",
         "hualingtai_eat": "單顆: {single} · 每日: {daily} /日",
         "hualingtai_save": "單顆: {single} (存著)"
@@ -33,7 +49,9 @@
         "level_fmt": "{n} 級",
         "realm": "境界",
         "stage": "階段",
-        "current": "當前"
+        "current": "當前",
+        "day_short": "日",
+        "layer_fmt": "{n}重"
     },
     "dir": {
         "main": "主修",

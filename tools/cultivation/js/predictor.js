@@ -16,10 +16,10 @@ export function predictToTarget(
     wanYaoState
 ) {
     const startIdx = flatStages.findIndex(
-        (s) => s.realmId === currInfo.realmId && s.stageId === currInfo.stageId
+        (s) => s.realm === currInfo.realm && s.stage === currInfo.stage
     );
     const targetIdx = flatStages.findIndex(
-        (s) => s.realmId === targetInfo.realmId && s.stageId === targetInfo.stageId
+        (s) => s.realm === targetInfo.realm && s.stage === targetInfo.stage
     );
 
     if (targetIdx === -1) return { status: 'target_disabled' };
@@ -89,7 +89,7 @@ export function predictAfterDays(
     subInfo
 ) {
     let idx = flatStages.findIndex(
-        (s) => s.realmId === currInfo.realmId && s.stageId === currInfo.stageId
+        (s) => s.realm === currInfo.realm && s.stage === currInfo.stage
     );
     if (idx === -1) return null;
 
@@ -110,8 +110,8 @@ export function predictAfterDays(
             : null;
 
     return {
-        realmId: finalStage.realmId,
-        stageId: finalStage.stageId,
+        realmId: finalStage.realm,
+        stageId: finalStage.stage,
         percent: finalPercent,
         layer: layerInfo.layer,
         subProgressPercent

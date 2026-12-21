@@ -1,4 +1,21 @@
 {
+    "kpi": {
+        "dailyTotal": "Daily Total EXP (Main)",
+        "daily_pct_fmt": "{pct}% of Current Realm",
+        "forecast": "Forecast",
+        "modeTarget": "Target ETA",
+        "modeDays": "By Days",
+        "need_exp": "Need {val}",
+        "saved_fruits": "Save {n} fruits",
+        "overflow_exp": "Overflow {val}",
+        "need_daily": "Enter EXP sources",
+        "days_forecast": "After {days} days: {pct}"
+    },
+    "status": {
+        "normal": "Normal",
+        "overflow": "Overflow",
+        "reached": "Reached"
+    },
     "block": {
         "target": "Target Realm & Days",
         "directions": "Cultivation Progress",
@@ -19,7 +36,7 @@
     },
     "meta": {
         "cave": "Idle: {afk} /day · Stone: {stone} /day",
-        "tuna": "Exp: {val} /day",
+        "tuna": "Per Try: {single} · Daily Total: {daily}/day",
         "pills": "{val} /day",
         "treasures": "Red Pill: {red} /day ({count} pills) · Bead: {bead} /day",
         "hualingtai": "Per Fruit: {val}",
@@ -34,7 +51,9 @@
         "realm": "Realm",
         "stage": "Stage",
         "current": "Current",
-        "unselected": "— Unselected —"
+        "unselected": "— Unselected —",
+        "day_short": "day",
+        "time_format": "{days} days {hours} hours"
     },
     "dir": {
         "main": "Main",

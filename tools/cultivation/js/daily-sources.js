@@ -22,13 +22,13 @@ const ENLIGHTEN_RATES = Object.freeze({
 
 export function calculateAfkAndStone(state) {
     const baseAura = Number(state.cave.aura) || 0;
-    const baseAbsorption = Number(state.cave.absorptionRate) || 0;
-    const extraAbsorption = Number(state.cave.extraAbsorptionRate) || 0;
+    const baseAbsorption = Number(state.cave.rate) || 0;
+    const extraAbsorption = Number(state.cave.extraRate) || 0;
     const cultivationSpeed = baseAura * (baseAbsorption + extraAbsorption);
 
     const afkDaily = cultivationSpeed * DAILY_CYCLES;
 
-    const stoneBase = NA_LING_SHI_BASE[state.cave.naLingShiQuality] || 0;
+    const stoneBase = NA_LING_SHI_BASE[state.cave.stoneQuality] || 0;
     const stoneExtraSpeed = state.artifacts.stoneExtraSpeed || 0;
     const stoneExtraYield = state.artifacts.stoneExtraYield || 0;
     const stoneAuraEff = state.artifacts.stoneAuraEffect || 0;
@@ -43,7 +43,7 @@ export function calculateAfkAndStone(state) {
 }
 
 export function calculatePills(state) {
-    const pillTotal = Number(state.pills.totalCount) || 0;
+    const pillTotal = Number(state.pills.totalLimit) || 0;
     const usedBlue = Number(state.pills.countBlue) || 0;
     const usedPurple = Number(state.pills.countPurple) || 0;
     const usedGold = Number(state.pills.countGold) || 0;
@@ -61,13 +61,29 @@ export function calculatePills(state) {
 }
 
 export function calculateTuna(state, tunaBase) {
-    const tunaEffSum = Object.values(state.tuna.effects).reduce((a, b) => a + (Number(b) || 0), 0);
-    const tunaCount = 10 + Object.values(state.tuna.extraCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+    const tState = state.tuna || {};
+    const tunaEffSum =
+        (Number(tState.artifactBlue) || 0) +
+        (Number(tState.artifactPurple) || 0) +
+        (Number(tState.artifactGold) || 0) +
+        (Number(tState.artifactRed) || 0) +
+        (Number(tState.technique) || 0) +
+        (Number(tState.friend) || 0) +
+        (Number(tState.starMark) || 0) +
+        (Number(tState.rift) || 0);
+
+    const tunaCount =
+        10 +
+        (Number(tState.countBlue) || 0) +
+        (Number(tState.countPurple) || 0) +
+        (Number(tState.countTechnique) || 0) +
+        (Number(tState.countFriend) || 0);
+
     const singleTunaExp = (tunaBase || 0) * (1 + tunaEffSum);
 
     const epiphanyEff = state.artifacts.tunaEpiphanyEffect || 0;
     const doubleProbBonus = state.artifacts.tunaDoubleProb || 0;
-    const tunaFinalAmp = state.artifacts.tunaExpAmp || 0;
+    const tunaFinalAmp = state.artifacts.tunaBonus || 0;
 
     const expectedEpiphany =
         (ENLIGHTEN_RATES.noneBase - doubleProbBonus) * 1 +

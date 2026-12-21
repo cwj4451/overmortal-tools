@@ -21,11 +21,11 @@ export function calculateAll(state, data) {
     const flatStages = buildFlatStages(realms);
     const warnings = [];
 
-    const mainDir = state.mainDirection;
+    const mainDir = state.target?.calcDirection || 'main';
     const mainInfo = state.directions[mainDir];
     const subInfo = state.directions.sub;
-    const mainLookup = findStage(realms, mainInfo.realmId, mainInfo.stageId);
-    const subLookup = findStage(realms, subInfo.realmId, subInfo.stageId);
+    const mainLookup = findStage(realms, mainInfo.realm, mainInfo.stage);
+    const subLookup = findStage(realms, subInfo.realm, subInfo.stage);
 
     if (!mainLookup || mainLookup.disabled) {
         return { error: 'realm_disabled', warnings: ['realm_disabled'] };
@@ -55,7 +55,7 @@ export function calculateAll(state, data) {
     );
 
     // 2. 資源分配與每日總和（逆塵珠、輔修獨立、福澤葫蘆固定分流）
-    const alloc = state.allocation;
+    const alloc = state.allocation || {};
     const isMainSub = mainDir === 'sub';
     const assign = (key, val) =>
         isMainSub || alloc[key] !== 'sub' ? { main: val, sub: 0 } : { main: 0, sub: val };
@@ -77,8 +77,8 @@ export function calculateAll(state, data) {
 
     // 3. 背包存貨折抵
     const bagExp =
-        (Number(state.bag.redPills) || 0) * redPillExp +
-        (Number(state.bag.wanYaoFruits) || 0) * hualingtaiRes.expectedExpPerFruit;
+        (Number(state.bag?.redPills) || 0) * redPillExp +
+        (Number(state.bag?.wanYaoFruits) || 0) * hualingtaiRes.expectedExpPerFruit;
 
     // 4. 雙向預測
     const predictionTarget = predictToTarget(
@@ -86,7 +86,7 @@ export function calculateAll(state, data) {
         mainDailyTotal, subDailyTotal, subLookup, subInfo, state.wanYao
     );
     const predictionDays = predictAfterDays(
-        flatStages, realmStages, mainInfo, Number(state.calcDays) || 0,
+        flatStages, realmStages, mainInfo, Number(state.target?.calcDays) || 0,
         bagExp, mainDailyTotal, subDailyTotal, subLookup, subInfo
     );
 

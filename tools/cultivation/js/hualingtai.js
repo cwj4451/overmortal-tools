@@ -22,8 +22,8 @@ export function calculateHualingtai(state, hualingtaiData, wanYaoBase) {
     const probs = {};
     for (const q of qualities) probs[q] = 0;
 
-    if (probs[hState.platformQuality] !== undefined) {
-        probs[hState.platformQuality] += qRules.platformBonus;
+    if (probs[hState.quality] !== undefined) {
+        probs[hState.quality] += qRules.platformBonus;
     }
 
     const qTierIdx = qLv === 0 ? 0 : Math.ceil(qLv / tierStep) - 1;
@@ -46,9 +46,9 @@ export function calculateHualingtai(state, hualingtaiData, wanYaoBase) {
     probs.white = Math.max(0, 1 - nonWhiteSum);
 
     // 2. 升級-修為（達成永久保留 +20%）
-    const perLevel = hState.expFourPercent ? expRules.perLevelEarly : expRules.perLevel;
+    const perLevel = hState.expPerLevel4Pct ? expRules.perLevelEarly : expRules.perLevel;
     const levelBonus = expLv * perLevel;
-    const realmMult = hState.isHighestRealm ? expRules.highestRealmMult : 1;
+    const realmMult = hState.isMaxRealm ? expRules.highestRealmMult : 1;
 
     const normalExpByQuality = {};
     qualities.forEach((q, idx) => {

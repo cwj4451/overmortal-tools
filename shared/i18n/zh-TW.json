@@ -32,12 +32,6 @@
         "message_label": "內容描述",
         "placeholder": "請描述您遇到的問題或建議..."
     },
-    "direction": {
-        "main": "主修",
-        "sub": "輔修",
-        "third": "第三方向",
-        "fourth": "第四方向"
-    },
     "stage": {
         "single": "—",
         "early": "前期",

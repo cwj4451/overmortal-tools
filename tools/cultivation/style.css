@@ -61,6 +61,32 @@
     overflow-wrap: anywhere;
 }
 
+/* KPI 卡片右上角：進度預估模式切換下拉選單（寬度剛好貼合選項） */
+.kpi-mode-select {
+    width: fit-content;
+    min-width: 0;
+    height: 24px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-2);
+    background-color: var(--accent-2-soft);
+    border: 1px solid rgba(230, 184, 92, 0.35);
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+}
+
+.kpi-mode-select:hover,
+.kpi-mode-select:focus-visible {
+    border-color: var(--accent-2);
+}
+
+.kpi-mode-select option {
+    background-color: var(--surface);
+    color: var(--text);
+}
+
 /* 02 修練進度：右側 3 欄比例固定，讓 4 排切齊 */
 .aligned-rows .row-fields--grid {
     display: grid;

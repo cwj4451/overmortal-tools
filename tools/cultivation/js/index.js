@@ -6,9 +6,8 @@ import { loadAllData, calculateAll } from './calculator.js';
 const STORAGE_SCOPE = 'cultivation';
 const STORAGE_KEY = 'state';
 
-// tools/cultivation/js/index.js
-
 const DEFAULT_STATE = {
+    forecastMode: 'target', // 'target' (目標倒數) | 'days' (指定天數)
     target: {
         calcDirection: 'main',
         realm: 'R4',        // 依你 realms.json 的實際 ID 調整
@@ -36,7 +35,11 @@ const DEFAULT_STATE = {
         technique: 0,
         friend: 0,
         starMark: 0,
-        rift: 0
+        rift: 0,
+        countBlue: 0,
+        countPurple: 0,
+        countTechnique: 0,
+        countFriend: 0
     },
     pills: {
         totalLimit: 0,
@@ -58,9 +61,20 @@ const DEFAULT_STATE = {
         expLevel: '0',
         qualityLevel: '0',
         surgeLevel: '0',
-        weeklyFruits: 0,
         expPerLevel4Pct: false,
         isMaxRealm: false
+    },
+    allocation: {
+        afk: 'main',
+        pills: 'main',
+        tuna: 'main',
+        naLingShi: 'main',
+        redPill: 'main',
+        wanYao: 'main'
+    },
+    bag: {
+        redPills: 0,
+        wanYaoFruits: 0
     },
     artifacts: {
         // 吐納
@@ -121,14 +135,14 @@ function partTotal(parts, key) {
  * 更新 01、03～08 折疊區塊右側的摘要資訊
  * @param {HTMLElement} container
  * @param {object} state
- * @param {object} calcResult - 由 calculator.js 算出的結果物件
+ * @param {object} res - 由 calculator.js 算出的結果物件
  */
 function updateSectionMetas(container, state, res = {}) {
-    // 01：計算方向、目標境界、目標階段、目標修為
-    const dirKey = state.mainDirection || state.target?.calcDirection || 'main';
+    // 01：計算方向、目標境界、目標階段、目標修為（只讀新鍵名 state.target.*）
+    const dirKey = state.target?.calcDirection || 'main';
     const dirText = t(`dir.${dirKey}`);
-    const realmId = state.target?.realmId ?? state.target?.realm ?? '';
-    const stageId = state.target?.stageId ?? state.target?.stage ?? '';
+    const realmId = state.target?.realm || '';
+    const stageId = state.target?.stage || '';
     const realmText = realmId ? t(`realm.${realmId}`) : t('common.unselected');
     const stageText = stageId && stageId !== 'single' ? t(`stage.${stageId}`) : '';
     const pctText = `${Number(((state.target?.percent || 0) * 100).toFixed(1))}%`;
@@ -137,12 +151,34 @@ function updateSectionMetas(container, state, res = {}) {
     const parts = res.error || !res.parts ? null : res.parts;
     const get = (key) => fmtNum(parts ? partTotal(parts, key) : 0);
 
-    // 03：洞府
+    // 03：洞府（掛機修為 + 納靈石修為）
     setMeta(container, 'meta-cave', t('meta.cave', { afk: get('afk'), stone: get('naLingShi') }));
-    // 04：吐納
-    setMeta(container, 'meta-tuna', t('meta.tuna', { val: get('tuna') }));
+
+    // 04：吐納（單次期望修為 + 每日總期望修為）
+    const tunaDaily = parts ? partTotal(parts, 'tuna') : 0;
+    const tunaTotalCount =
+        10 +
+        (Number(state.tuna?.countBlue) || 0) +
+        (Number(state.tuna?.countPurple) || 0) +
+        (Number(state.tuna?.countTechnique) || 0) +
+        (Number(state.tuna?.countFriend) || 0);
+    const tunaSingle =
+        res.tuna?.expectedPerTry ??
+        res.tuna?.singleExpected ??
+        (tunaTotalCount > 0 ? tunaDaily / tunaTotalCount : 0);
+
+    setMeta(
+        container,
+        'meta-tuna',
+        t('meta.tuna', {
+            single: fmtNum(tunaSingle),
+            daily: fmtNum(tunaDaily)
+        })
+    );
+
     // 05：丹藥
     setMeta(container, 'meta-pills', t('meta.pills', { val: get('pills') }));
+
     // 06：至寶（紅丹修為 + 每日顆數、逆塵珠修為）
     const redPillCount = Number(res.treasures?.totalRedPillsDaily ?? 0).toFixed(1);
     setMeta(
@@ -154,6 +190,7 @@ function updateSectionMetas(container, state, res = {}) {
             bead: get('chenZhu')
         })
     );
+
     // 07：化靈台（依萬妖果使用方式切換顯示）
     const wanYaoSingle = res.hualingtai?.expectedExpPerFruit ?? 0;
     if (state.wanYao?.mode === 'eat') {
@@ -170,9 +207,89 @@ function updateSectionMetas(container, state, res = {}) {
             t('meta.hualingtai_save', { single: fmtNum(wanYaoSingle) })
         );
     }
-    // 08：崑崙古寶
+
+    // 08：崑崙古寶（輔修被動：輔修獨立修練 + 福澤葫蘆）
     const subPassive = parts ? partTotal(parts, 'subInd') + partTotal(parts, 'fuze') : 0;
     setMeta(container, 'meta-artifacts', t('meta.artifacts', { val: fmtNum(subPassive) }));
+}
+
+/** 更新頂部 2 張 KPI 摘要卡（每日總修為 + 進度預估） */
+function updateKpiCards(container, state, res = {}) {
+    const dirKey = state.target?.calcDirection || 'main';
+    const dirBadge = container.querySelector('#kpi-dir-badge');
+    if (dirBadge) dirBadge.textContent = t(`dir.${dirKey}`);
+
+    const dailyValEl = container.querySelector('#kpi-daily-value');
+    const dailySubEl = container.querySelector('#kpi-daily-sub');
+    const forecastValEl = container.querySelector('#kpi-forecast-value');
+    const forecastSubEl = container.querySelector('#kpi-forecast-sub');
+
+    if (!res || res.error) {
+        if (dailyValEl) dailyValEl.textContent = '0';
+        if (dailySubEl) dailySubEl.textContent = res?.error ? t(res.error) : '--';
+        if (forecastValEl) forecastValEl.textContent = '--';
+        if (forecastSubEl) forecastSubEl.textContent = '--';
+        return;
+    }
+
+    // 1. 每日總修為（主計算方向）
+    const dailyTotal = Number(res.mainDailyTotal) || 0;
+    const dailyPct = Number(res.mainDailyPercent) || 0;
+
+    if (dailyValEl) dailyValEl.textContent = `${fmtNum(dailyTotal)} / ${t('common.day_short')}`;
+    if (dailySubEl) {
+        dailySubEl.textContent = t('kpi.daily_pct_fmt', { pct: dailyPct.toFixed(2) });
+    }
+
+    // 2. 進度預估（依右上角下拉選單切換模式）
+    const mode = state.forecastMode || 'target';
+
+    if (mode === 'days') {
+        // 模式 B：指定天數推演
+        const calcDays = Number(state.target?.calcDays) || 0;
+        const pDays = res.predictionDays;
+        if (pDays?.realmId) {
+            const rName = t(`realm.${pDays.realmId}`);
+            const sName = pDays.stageId && pDays.stageId !== 'single' ? t(`stage.${pDays.stageId}`) : '';
+            const layerText = pDays.layer && pDays.layer !== 'full' ? ` ${t('common.layer_fmt', { n: pDays.layer })}` : '';
+            const pctStr = `${(Number(pDays.percent || 0) * 100).toFixed(2)}%`;
+
+            if (forecastValEl) {
+                forecastValEl.textContent = [rName, sName].filter(Boolean).join(' ') + layerText;
+            }
+            if (forecastSubEl) {
+                forecastSubEl.textContent = t('kpi.days_forecast', {
+                    days: calcDays,
+                    pct: pctStr
+                });
+            }
+        } else {
+            if (forecastValEl) forecastValEl.textContent = '--';
+            if (forecastSubEl) forecastSubEl.textContent = '--';
+        }
+    } else {
+        // 模式 A：目標倒數
+        const pTarget = res.predictionTarget || {};
+        if (pTarget.status === 'ok') {
+            if (forecastValEl) {
+                forecastValEl.textContent = t('common.time_format', {
+                    days: pTarget.days ?? 0,
+                    hours: pTarget.hours ?? 0
+                });
+            }
+            let sub = t('kpi.need_exp', { val: fmtNum(pTarget.remainingExp || 0) });
+            if (state.wanYao?.mode === 'save' && (Number(pTarget.savedFruits) || 0) > 0) {
+                sub += ` · ${t('kpi.saved_fruits', { n: pTarget.savedFruits })}`;
+            }
+            if (forecastSubEl) forecastSubEl.textContent = sub;
+        } else if (pTarget.status === 'overflow' || (pTarget.remainingExp !== undefined && pTarget.remainingExp <= 0)) {
+            if (forecastValEl) forecastValEl.textContent = t('status.reached');
+            if (forecastSubEl) forecastSubEl.textContent = t('kpi.overflow_exp', { val: fmtNum(Math.abs(pTarget.remainingExp || 0)) });
+        } else {
+            if (forecastValEl) forecastValEl.textContent = '--';
+            if (forecastSubEl) forecastSubEl.textContent = pTarget.status ? t(`status.${pTarget.status}`) : t('kpi.need_daily');
+        }
+    }
 }
 
 // 讀取或寫入巢狀物件路徑的小工具（例如 'treasures.bottle.star'）
@@ -318,6 +435,7 @@ async function getRealmOptions() {
 
 function recalculate(container, state, data) {
     const res = calculateAll(state, data);
+    updateKpiCards(container, state, res);
     updateSectionMetas(container, state, res);
 }
 
@@ -340,7 +458,7 @@ export async function mount(container, params) {
         { realmId: 'dir-fourth-realm', realmPath: 'directions.fourth.realm', stageId: 'dir-fourth-stage', stagePath: 'directions.fourth.stage' }
     ];
 
-    // 2. ★ 先根據 state 裡存的境界，建立對應的階段 <option>（練氣就會直接長出 1~10 層）
+    // 2. 先根據 state 裡存的境界，建立對應的階段 <option>（練氣就會直接長出 1~10 層）
     realmStagePairs.forEach(({ realmPath, stageId, stagePath }) => {
         const stageEl = container.querySelector(`#${stageId}`);
         const savedRealm = getByPath(state, realmPath);
@@ -350,7 +468,7 @@ export async function mount(container, params) {
     // 3. 套用三語翻譯
     applyTranslations(container);
 
-    // 4. ★ 最後才把所有存檔值（包含境界與剛剛建好的階段選項）填回畫面
+    // 4. 最後才把所有存檔值（包含境界與剛剛建好的階段選項）填回畫面
     hydrateInputs(container, state);
 
     // 5. 綁定境界切換時的連動監聽
@@ -366,7 +484,17 @@ export async function mount(container, params) {
         });
     });
 
-    // ★ 新增：切換語言時，立刻重繪各區塊右側的動態摘要文字與數字單位（萬/億 ↔ K/M/B）
+    const modeSelect = container.querySelector('#kpi-mode-select');
+    if (modeSelect) {
+        modeSelect.value = state.forecastMode || 'target';
+        modeSelect.addEventListener('change', () => {
+            state.forecastMode = modeSelect.value;
+            saveData(STORAGE_SCOPE, STORAGE_KEY, state);
+            recalculate(container, state, data);
+        });
+    }
+
+    // 切換語言時，立刻重繪各區塊右側的動態摘要文字與數字單位（萬/億 ↔ K/M/B）
     const onLangChange = () => {
         recalculate(container, state, data);
     };

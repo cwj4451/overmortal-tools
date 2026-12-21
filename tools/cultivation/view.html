@@ -2,7 +2,6 @@
 <div class="cultivation-view">
     <!-- KPI 關鍵數據摘要列 -->
     <section class="kpi-grid" aria-label="KPI 摘要">
-        <!-- 左卡：每日總修為（主計算方向） -->
         <div class="kpi-card kpi-card--accent">
             <div class="kpi-header">
                 <div class="kpi-label" data-i18n="kpi.dailyTotal">每日總修為（主計算方向）</div>
@@ -12,18 +11,16 @@
             <div class="kpi-sub" id="kpi-daily-sub">--</div>
         </div>
 
-        <!-- 右卡：進度預估（模式 A 目標倒數 / 模式 B 指定天數推演） -->
         <div class="kpi-card kpi-card--gold">
             <div class="kpi-header">
                 <div class="kpi-label" data-i18n="kpi.forecast">進度預估</div>
-                <span class="kpi-mode-badge" id="kpi-mode-badge" data-i18n="kpi.modeTarget">目標倒數</span>
+                <select class="kpi-mode-select" id="kpi-mode-select" aria-label="進度預估模式">
+                    <option value="target" data-i18n="kpi.modeTarget">目標倒數</option>
+                    <option value="days" data-i18n="kpi.modeDays">指定天數</option>
+                </select>
             </div>
-            <!-- 模式 A：目標境界倒數 -->
             <div class="kpi-value" id="kpi-forecast-value">--</div>
             <div class="kpi-sub" id="kpi-forecast-sub">--</div>
-            <!-- 模式 B：指定天數推演 -->
-            <div class="kpi-sub" id="kpi-days-sub"
-                style="margin-top: 4px; border-top: 1px dashed var(--border); padding-top: 4px;">--</div>
         </div>
     </section>
 

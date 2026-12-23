@@ -1,7 +1,8 @@
 // tools/cultivation/js/index.js
 import { applyTranslations, t, getCurrentLang } from '../../../shared/js/i18n.js'; import { saveData, loadData } from '../../../shared/js/storage.js';
 import { renderCultivationSections } from './sections.js';
-import { loadAllData, calculateAll } from './calculator.js';
+import { loadAllData, calculateAll, findStage, getLayerFromPercent } from './calculator.js';
+
 
 const STORAGE_SCOPE = 'cultivation';
 const STORAGE_KEY = 'state';
@@ -10,16 +11,16 @@ const DEFAULT_STATE = {
     forecastMode: 'target', // 'target' (目標倒數) | 'days' (指定天數)
     target: {
         calcDirection: 'main',
-        realm: 'R4',        // 依你 realms.json 的實際 ID 調整
-        stage: 'early',
+        realm: '',        // 依你 realms.json 的實際 ID 調整
+        stage: '',
         percent: 0,
         calcDays: 30
     },
     directions: {
-        main: { realm: 'R4', stage: 'early', percent: 0 },
-        sub: { realm: 'R4', stage: 'early', percent: 0 },
-        third: { realm: 'R4', stage: 'early', percent: 0 },
-        fourth: { realm: 'R4', stage: 'early', percent: 0 }
+        main: { realm: '', stage: '', percent: 0 },
+        sub: { realm: '', stage: '', percent: 0 },
+        third: { realm: '', stage: '', percent: 0 },
+        fourth: { realm: '', stage: '', percent: 0 }
     },
     cave: {
         aura: 0,
@@ -137,19 +138,60 @@ function partTotal(parts, key) {
  * @param {object} state
  * @param {object} res - 由 calculator.js 算出的結果物件
  */
-function updateSectionMetas(container, state, res = {}) {
+function updateSectionMetas(container, state, res = {}, data = {}) {
     // 01：計算方向、目標境界、目標階段、目標修為（只讀新鍵名 state.target.*）
     const dirKey = state.target?.calcDirection || 'main';
     const dirText = t(`dir.${dirKey}`);
-    const realmId = state.target?.realm || '';
-    const stageId = state.target?.stage || '';
-    const realmText = realmId ? t(`realm.${realmId}`) : t('common.unselected');
-    const stageText = stageId && stageId !== 'single' ? t(`stage.${stageId}`) : '';
+    const realm = state.target?.realm || '';
+    const stage = state.target?.stage || '';
+    const realmText = realm ? t(`realm.${realm}`) : t('common.unselected');
+    const stageText = stage && stage !== 'single' ? t(`stage.${stage}`) : '';
     const pctText = `${Number(((state.target?.percent || 0) * 100).toFixed(1))}%`;
     setMeta(container, 'meta-target', [dirText, realmText, stageText, pctText].filter(Boolean).join(' · '));
 
     const parts = res.error || !res.parts ? null : res.parts;
     const get = (key) => fmtNum(parts ? partTotal(parts, key) : 0);
+
+    // 02：更新四個修練方向的「重數預判」
+    const { realms, realmStages } = data || {};
+    if (realms && realmStages) {
+        ['main', 'sub', 'third', 'fourth'].forEach((dirKey) => {
+            const badge = container.querySelector(`#dir-${dirKey}-layer`);
+            if (!badge) return;
+
+            const info = state.directions?.[dirKey];
+            // 境界或階段任一未選擇，直接隱藏不顯示文字
+            if (!info?.realm || !info?.stage) {
+                badge.hidden = true;
+                badge.textContent = '';
+                return;
+            }
+
+            const lookup = findStage(realms, info.realm, info.stage);
+            if (!lookup || lookup.disabled || !lookup.stage) {
+                badge.hidden = true;
+                badge.textContent = '';
+                return;
+            }
+
+            const layerRes = getLayerFromPercent(
+                Number(info.percent) || 0,
+                lookup.stage.stageProfile,
+                realmStages
+            );
+
+            if (layerRes.layer === 'full') {
+                badge.hidden = false;
+                badge.textContent = t('status.full_layer');
+            } else if (layerRes.layer) {
+                badge.hidden = false;
+                badge.textContent = t('common.layer_fmt', { n: layerRes.layer });
+            } else {
+                badge.hidden = true;
+                badge.textContent = '';
+            }
+        });
+    }
 
     // 03：洞府（掛機修為 + 納靈石修為）
     setMeta(container, 'meta-cave', t('meta.cave', { afk: get('afk'), stone: get('naLingShi') }));
@@ -178,6 +220,31 @@ function updateSectionMetas(container, state, res = {}) {
 
     // 05：丹藥
     setMeta(container, 'meta-pills', t('meta.pills', { val: get('pills') }));
+    const pillBadge = container.querySelector('#pill-count-badge');
+    if (pillBadge) {
+        const limit = Number(state.pills?.totalLimit) || 0;
+        const used =
+            (Number(state.pills?.countBlue) || 0) +
+            (Number(state.pills?.countPurple) || 0) +
+            (Number(state.pills?.countGold) || 0);
+        const diff = limit - used;
+
+        if (limit === 0 && used === 0) {
+            pillBadge.hidden = true;
+        } else if (diff < 0) {
+            pillBadge.hidden = false;
+            pillBadge.className = 'text-badge badge-danger';
+            pillBadge.textContent = t('pills.warn_overflow', { n: Math.abs(diff) });
+        } else if (diff > 0) {
+            pillBadge.hidden = false;
+            pillBadge.className = 'text-badge badge-warn';
+            pillBadge.textContent = t('pills.warn_missing', { n: diff });
+        } else {
+            pillBadge.hidden = false;
+            pillBadge.className = 'text-badge badge-ok';
+            pillBadge.textContent = t('pills.count_exact');
+        }
+    }
 
     // 06：至寶（紅丹修為 + 每日顆數、逆塵珠修為）
     const redPillCount = Number(res.treasures?.totalRedPillsDaily ?? 0).toFixed(1);
@@ -234,7 +301,9 @@ function updateKpiCards(container, state, res = {}) {
 
     // 1. 每日總修為（主計算方向）
     const dailyTotal = Number(res.mainDailyTotal) || 0;
-    const dailyPct = Number(res.mainDailyPercent) || 0;
+    const dailyPctRaw = Number(res.mainDailyPercent) || 0;
+    // 若 calculator.js 回傳小數比例（0~1），乘 100 轉為百分比
+    const dailyPct = dailyPctRaw <= 10 ? dailyPctRaw * 100 : dailyPctRaw;
 
     if (dailyValEl) dailyValEl.textContent = `${fmtNum(dailyTotal)} / ${t('common.day_short')}`;
     if (dailySubEl) {
@@ -305,14 +374,14 @@ function setByPath(obj, path, value) {
 }
 
 /** 產生各境界對應的階段選項 */
-function getStageOptionsByRealm(realmId) {
-    if (!realmId) {
+function getStageOptionsByRealm(realm) {
+    if (!realm) {
         return [{ value: '', label: '—' }];
     }
-    if (realmId === 'R0') {
+    if (realm === 'R0') {
         return [{ value: 'single', label: '無', labelKey: 'stage.single' }];
     }
-    if (realmId === 'R1') {
+    if (realm === 'R1') {
         return Array.from({ length: 10 }, (_, i) => ({
             value: `layer_${i + 1}`,
             label: `${i + 1}層`,
@@ -327,10 +396,10 @@ function getStageOptionsByRealm(realmId) {
 }
 
 /** 動態更新指定階段 <select> 的選項，並確保 value 合法 */
-function syncStageSelect(stageSelect, realmId, state, stagePath) {
+function syncStageSelect(stageSelect, realm, state, stagePath) {
     if (!stageSelect) return;
 
-    const options = getStageOptionsByRealm(realmId);
+    const options = getStageOptionsByRealm(realm);
     stageSelect.textContent = '';
 
     for (const opt of options) {
@@ -436,7 +505,7 @@ async function getRealmOptions() {
 function recalculate(container, state, data) {
     const res = calculateAll(state, data);
     updateKpiCards(container, state, res);
-    updateSectionMetas(container, state, res);
+    updateSectionMetas(container, state, res, data);
 }
 
 export async function mount(container, params) {
@@ -451,16 +520,16 @@ export async function mount(container, params) {
 
     // 1. 定義所有成對的「境界」與「階段」路徑
     const realmStagePairs = [
-        { realmId: 'target-realm', realmPath: 'target.realm', stageId: 'target-stage', stagePath: 'target.stage' },
-        { realmId: 'dir-main-realm', realmPath: 'directions.main.realm', stageId: 'dir-main-stage', stagePath: 'directions.main.stage' },
-        { realmId: 'dir-sub-realm', realmPath: 'directions.sub.realm', stageId: 'dir-sub-stage', stagePath: 'directions.sub.stage' },
-        { realmId: 'dir-third-realm', realmPath: 'directions.third.realm', stageId: 'dir-third-stage', stagePath: 'directions.third.stage' },
-        { realmId: 'dir-fourth-realm', realmPath: 'directions.fourth.realm', stageId: 'dir-fourth-stage', stagePath: 'directions.fourth.stage' }
+        { realm: 'target-realm', realmPath: 'target.realm', stage: 'target-stage', stagePath: 'target.stage' },
+        { realm: 'dir-main-realm', realmPath: 'directions.main.realm', stage: 'dir-main-stage', stagePath: 'directions.main.stage' },
+        { realm: 'dir-sub-realm', realmPath: 'directions.sub.realm', stage: 'dir-sub-stage', stagePath: 'directions.sub.stage' },
+        { realm: 'dir-third-realm', realmPath: 'directions.third.realm', stage: 'dir-third-stage', stagePath: 'directions.third.stage' },
+        { realm: 'dir-fourth-realm', realmPath: 'directions.fourth.realm', stage: 'dir-fourth-stage', stagePath: 'directions.fourth.stage' }
     ];
 
     // 2. 先根據 state 裡存的境界，建立對應的階段 <option>（練氣就會直接長出 1~10 層）
-    realmStagePairs.forEach(({ realmPath, stageId, stagePath }) => {
-        const stageEl = container.querySelector(`#${stageId}`);
+    realmStagePairs.forEach(({ realmPath, stage, stagePath }) => {
+        const stageEl = container.querySelector(`#${stage}`);
         const savedRealm = getByPath(state, realmPath);
         syncStageSelect(stageEl, savedRealm, state, stagePath);
     });
@@ -472,9 +541,9 @@ export async function mount(container, params) {
     hydrateInputs(container, state);
 
     // 5. 綁定境界切換時的連動監聽
-    realmStagePairs.forEach(({ realmId, stageId, stagePath }) => {
-        const realmEl = container.querySelector(`#${realmId}`);
-        const stageEl = container.querySelector(`#${stageId}`);
+    realmStagePairs.forEach(({ realm, stage, stagePath }) => {
+        const realmEl = container.querySelector(`#${realm}`);
+        const stageEl = container.querySelector(`#${stage}`);
         if (!realmEl || !stageEl) return;
 
         realmEl.addEventListener('change', () => {

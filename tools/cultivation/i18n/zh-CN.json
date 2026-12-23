@@ -1,5 +1,160 @@
 {
+    "realm_disabled": "请先选择当前境界与阶段",
+    "kpi": {
+        "dailyTotal": "每日总修为（主计算方向）",
+        "daily_pct_fmt": "占当前境界 {pct}%",
+        "forecast": "进度预估",
+        "modeTarget": "目标倒数",
+        "modeDays": "指定天数",
+        "need_exp": "还需 {val}",
+        "saved_fruits": "可存 {n} 颗万妖果",
+        "overflow_exp": "溢出 {val}",
+        "need_daily": "请输入修为来源",
+        "days_forecast": "{days} 天后：{pct}"
+    },
+    "status": {
+        "normal": "正常",
+        "overflow": "已达标/溢出",
+        "reached": "已达标",
+        "full_layer": "圆满",
+        "target_disabled": "目标境界未开放或未选择",
+        "target_lower": "目标低于当前境界",
+        "target_equal_or_lower": "目标需高于当前进度",
+        "no_daily_exp": "每日修为为 0"
+    },
+    "block": {
+        "target": "目标境界与指定天数",
+        "directions": "修炼进度",
+        "cave": "洞府",
+        "tuna": "吐纳",
+        "pills": "丹药",
+        "treasures": "至宝",
+        "hualingtai": "化灵台",
+        "artifacts": "昆仑古宝"
+    },
+    "quality": {
+        "white": "白",
+        "green": "绿",
+        "blue": "蓝",
+        "purple": "紫",
+        "gold": "金",
+        "red": "红"
+    },
     "meta": {
-        "treasures": "红丹: {red} /日 ({count}颗) · 珠子: {bead} /日"
+        "cave": "修炼: {afk} /日 · 纳灵石: {stone} /日",
+        "tuna": "单次期望: {single} · 每日总期望: {daily}/日",
+        "pills": "{val} /日",
+        "treasures": "红丹: {red} /日 ({count}颗) · 珠子: {bead} /日",
+        "artifacts": "辅修被动 {val} /日",
+        "hualingtai_eat": "单颗: {single} · 每日: {daily} /日",
+        "hualingtai_save": "单颗: {single} (存着)"
+    },
+    "common": {
+        "none": "无",
+        "star_fmt": "{n} 星",
+        "level_fmt": "{n} 级",
+        "realm": "境界",
+        "stage": "阶段",
+        "current": "当前",
+        "day_short": "日",
+        "layer_fmt": "{n}重"
+    },
+    "dir": {
+        "main": "主修",
+        "sub": "辅修",
+        "third": "第三方向",
+        "fourth": "第四方向"
+    },
+    "target": {
+        "calcDirection": "主要计算方向",
+        "realm": "目标境界",
+        "stage": "目标阶段",
+        "percent": "目标修为",
+        "percent_hint": "支持输入超过 100%",
+        "calcDays": "指定计算天数 (模式 B)",
+        "calcDays_hint": "填 0 仍会计入背包存货"
+    },
+    "cave": {
+        "aura": "洞府灵气",
+        "rate": "基础吸收率 (%)",
+        "extraRate": "额外吸收率 (%)",
+        "stoneQuality": "纳灵石品质"
+    },
+    "tuna": {
+        "group_artifact": "古宝加成",
+        "artifactBlue": "蓝古宝",
+        "artifactPurple": "紫古宝",
+        "artifactGold": "金古宝",
+        "artifactRed": "红古宝",
+        "group_other": "其他来源加成",
+        "technique": "功法",
+        "friend": "仙友",
+        "starMark": "星痕",
+        "rift": "仙界裂缝",
+        "rift_hint": "上限 14%",
+        "group_count": "额外吐纳次数（基础 10 次）",
+        "countBlue": "蓝古宝次数",
+        "countPurple": "紫古宝次数",
+        "countTechnique": "功法次数",
+        "countFriend": "仙友次数"
+    },
+    "pills": {
+        "group_count": "每日使用数量（整数）",
+        "totalLimit": "可服药总次数",
+        "countBlue": "蓝丹数量",
+        "countPurple": "紫丹数量",
+        "countGold": "金丹数量",
+        "group_exp": "各品质单颗修为（整数）",
+        "expBlue": "蓝丹修为",
+        "expPurple": "紫丹修为",
+        "expGold": "金丹修为",
+        "expRed": "红丹修为",
+        "warn_overflow": "超过 {n} 颗",
+        "warn_missing": "尚缺 {n} 颗",
+        "count_exact": "数量刚好"
+    },
+    "treasure": {
+        "bottle": "星海瓶",
+        "mirror": "双星镜",
+        "chenZhu": "逆尘珠",
+        "star": "星数",
+        "transmute": "幻化",
+        "chanceBonus": "机缘 +100",
+        "convertQuality": "转化丹药品质",
+        "quality_wgb": "白 / 绿 / 蓝丹",
+        "quality_purple": "紫丹",
+        "quality_gold": "金丹",
+        "subOnlyBadge": "仅作用于辅修"
+    },
+    "hualingtai": {
+        "quality": "化灵台品质",
+        "expLevel": "修为等级",
+        "qualityLevel": "品质等级",
+        "surgeLevel": "灵涌等级",
+        "expPerLevel4Pct": "修为每次升级 4%",
+        "isMaxRealm": "当前最高境界 (+50%)"
+    },
+    "wanyao": {
+        "weeklyCount": "每周取得数量",
+        "mode": "万妖果使用方式",
+        "mode_eat": "有就吃",
+        "mode_save": "存着"
+    },
+    "artifacts": {
+        "row_tuna": "吐纳",
+        "tunaEpiphanyEffect": "顿悟效果 (%)",
+        "tunaDoubleProb": "双倍概率 (%)",
+        "tunaBonus": "额外加成 (%)",
+        "row_stone": "纳灵石",
+        "stoneAuraEffect": "吸收灵气效果 (%)",
+        "stoneExtraYield": "额外收益 (%)",
+        "stoneExtraSpeed": "额外修炼速度 (%)",
+        "row_subInd": "辅修独立修炼",
+        "subIndSpeed": "修炼速度 (%)",
+        "subIndAmp": "效果放大 (%)",
+        "row_fuze": "福泽葫芦",
+        "fuzeExtraBase": "额外基础修为 (%)",
+        "fuzeAmp": "效果放大 (%)",
+        "fuzeCritProb": "暴击概率 (%)"
     }
 }

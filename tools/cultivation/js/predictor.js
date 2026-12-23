@@ -16,10 +16,10 @@ export function predictToTarget(
     wanYaoState
 ) {
     const startIdx = flatStages.findIndex(
-        (s) => s.realm === currInfo.realm && s.stage === currInfo.stage
+        (s) => s.realmId === currInfo.realm && s.stageId === currInfo.stage
     );
     const targetIdx = flatStages.findIndex(
-        (s) => s.realm === targetInfo.realm && s.stage === targetInfo.stage
+        (s) => s.realmId === targetInfo.realm && s.stageId === targetInfo.stage
     );
 
     if (targetIdx === -1) return { status: 'target_disabled' };
@@ -89,9 +89,12 @@ export function predictAfterDays(
     subInfo
 ) {
     let idx = flatStages.findIndex(
-        (s) => s.realm === currInfo.realm && s.stage === currInfo.stage
+        (s) => s.realmId === currInfo.realm && s.stageId === currInfo.stage
     );
-    if (idx === -1) return null;
+    if (idx === -1) {
+        console.log('[days debug] 找不到境界', { currInfo });
+        return null;
+    }
 
     let expPool = (currInfo.percent || 0) * flatStages[idx].exp + bagExp + calcDays * mainDaily;
 
@@ -109,13 +112,15 @@ export function predictAfterDays(
             ? (subInfo.percent || 0) + (calcDays * subDaily) / subLookup.stage.exp
             : null;
 
-    return {
-        realmId: finalStage.realm,
-        stageId: finalStage.stage,
+    const result = {
+        realmId: finalStage.realmId,
+        stageId: finalStage.stageId,
         percent: finalPercent,
         layer: layerInfo.layer,
         subProgressPercent
     };
+    console.log('[days debug] 計算結果', result);
+    return result;
 }
 
 /**

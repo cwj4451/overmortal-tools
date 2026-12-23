@@ -1,4 +1,5 @@
 {
+    "realm_disabled": "Please select current realm and stage first",
     "kpi": {
         "dailyTotal": "Daily Total EXP (Main)",
         "daily_pct_fmt": "{pct}% of Current Realm",
@@ -14,7 +15,12 @@
     "status": {
         "normal": "Normal",
         "overflow": "Overflow",
-        "reached": "Reached"
+        "reached": "Reached",
+        "full_layer": "Maxed",
+        "target_disabled": "Target realm unavailable or unselected",
+        "target_lower": "Target is lower than current realm",
+        "target_equal_or_lower": "Target must be higher than current progress",
+        "no_daily_exp": "Daily EXP is 0"
     },
     "block": {
         "target": "Target Realm & Days",
@@ -53,7 +59,8 @@
         "current": "Current",
         "unselected": "— Unselected —",
         "day_short": "day",
-        "time_format": "{days} days {hours} hours"
+        "time_format": "{days} days {hours} hours",
+        "layer_fmt": "Layer {n}"
     },
     "dir": {
         "main": "Main",
@@ -104,7 +111,10 @@
         "expBlue": "Blue Pill EXP",
         "expPurple": "Purple Pill EXP",
         "expGold": "Gold Pill EXP",
-        "expRed": "Red Pill EXP"
+        "expRed": "Red Pill EXP",
+        "warn_overflow": "Over by {n}",
+        "warn_missing": "Short by {n}",
+        "count_exact": "Exact Match"
     },
     "treasure": {
         "bottle": "Star Bottle",

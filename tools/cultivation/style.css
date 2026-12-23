@@ -8,6 +8,13 @@
     border-radius: var(--radius-card);
 }
 
+.block-header,
+.block-title,
+.block-meta {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
 /* ===== 2. KPI 摘要列 ===== */
 .kpi-grid {
     display: grid;
@@ -245,6 +252,10 @@
     font-size: 11px;
     font-weight: 600;
     align-self: center;
+}
+
+.field-badge-sub:empty {
+    display: none;
 }
 
 .sub-group-title {

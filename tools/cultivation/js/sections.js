@@ -130,7 +130,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         ]
     });
 
-    // 02 修練進度（固定 4 排）
+    // 02 修練進度（固定 4 排，每排最後加上重數預判膠囊）
     const directions = [
         { key: 'main', label: '主修', labelKey: 'dir.main' },
         { key: 'sub', label: '輔修', labelKey: 'dir.sub' },
@@ -141,6 +141,9 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
     const dirChildren = [];
     directions.forEach((d, idx) => {
         if (idx > 0) dirChildren.push(divider());
+
+        const layerBadge = createText({ variant: 'badge', text: '--' });
+        layerBadge.id = `dir-${d.key}-layer`;
 
         dirChildren.push(
             createText({ variant: 'row', textKey: d.labelKey, text: d.label }),
@@ -167,7 +170,8 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
                     suffix: '%',
                     min: 0,
                     step: 0.01
-                })
+                }),
+                layerBadge
             ])
         );
     });
@@ -176,7 +180,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         badge: '02',
         titleKey: 'block.directions',
         title: '修練進度',
-        open: false,
+        open: true,
         bodyClass: 'block-body-stack',
         children: [el('div', 'aligned-rows', dirChildren)]
     });
@@ -245,7 +249,11 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
         ]
     });
 
-    // 05 丹藥
+    // 05 丹藥（加入次數超過 / 缺少警告膠囊）
+    const pillBadge = createText({ variant: 'badge', text: '' });
+    pillBadge.id = 'pill-count-badge';
+    pillBadge.hidden = true;
+
     const block05 = createCollapsibleBlock({
         badge: '05',
         titleKey: 'block.pills',
@@ -261,6 +269,7 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
                 createNumberField({ labelKey: 'pills.countPurple', label: '紫丹數量', bind: 'pills.countPurple', min: 0, step: 1 }),
                 createNumberField({ labelKey: 'pills.countGold', label: '金丹數量', bind: 'pills.countGold', min: 0, step: 1 })
             ]),
+            pillBadge,
             divider(),
             createText({ variant: 'sub', textKey: 'pills.group_exp', text: '各品質單顆修為（整數）' }),
             el('div', 'field-grid', [

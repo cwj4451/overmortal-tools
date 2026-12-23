@@ -6,7 +6,7 @@
  */
 export const SITE_CONFIG = Object.freeze({
     externalLinks: Object.freeze({
-        github: 'https://github.com/你的帳號/overmortal-tools'
+        github: 'https://github.com/cwj4451/overmortal-tools'
     }),
     api: Object.freeze({
         feedback: '/api/feedback'

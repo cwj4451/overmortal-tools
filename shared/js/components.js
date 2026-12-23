@@ -236,13 +236,35 @@ export function createNavItem({
     toolKey = '',
     labelKey = '',
     label = '',
-    active = false
+    active = false,
+    disabled = false,
+    badgeKey = '',   // 選填：例如 'nav.coming_soon'
+    badgeText = ''   // 選填：例如 '即將推出'
 } = {}) {
-    const a = document.createElement('a');
-    a.href = `?tool=${encodeURIComponent(toolKey)}`;
-    a.className = active ? 'nav-item is-active' : 'nav-item';
-    a.dataset.nav = toolKey;
-    return applyText(a, labelKey, label);
+    const el = document.createElement(disabled ? 'span' : 'a');
+    el.className = 'nav-item';
+
+    if (disabled) {
+        el.classList.add('is-disabled');
+        el.setAttribute('aria-disabled', 'true');
+    } else {
+        el.href = `?tool=${encodeURIComponent(toolKey)}`;
+        if (active) el.classList.add('is-active');
+        el.dataset.nav = toolKey;
+    }
+
+    const textSpan = document.createElement('span');
+    applyText(textSpan, labelKey, label);
+    el.appendChild(textSpan);
+
+    if (badgeKey || badgeText) {
+        const badge = document.createElement('span');
+        badge.className = 'nav-badge';
+        applyText(badge, badgeKey, badgeText);
+        el.appendChild(badge);
+    }
+
+    return el;
 }
 
 /**

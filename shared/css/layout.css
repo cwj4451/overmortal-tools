@@ -55,12 +55,8 @@
 .nav-item {
     display: flex;
     align-items: center;
-    padding: 9px 12px;
-    border-radius: var(--radius-nav);
-    border: 1px solid transparent;
-    color: var(--muted);
-    font-weight: 500;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .nav-item:hover {
@@ -72,6 +68,25 @@
     background-color: var(--accent-soft);
     color: var(--accent);
     border-color: rgba(82, 196, 168, 0.35);
+}
+
+.nav-item.is-disabled {
+    color: var(--muted);
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+    /* 徹底阻擋點擊與 hover */
+    user-select: none;
+}
+
+.nav-badge {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--bg-elev);
+    white-space: nowrap;
 }
 
 .sidebar-footer {

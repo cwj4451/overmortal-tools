@@ -1,6 +1,7 @@
 // shared/js/router.js
 import { detectLang, loadLanguage, applyTranslations, t } from './i18n.js';
 import { SITE_CONFIG } from './config.js';
+import { createNavItem } from './components.js';
 
 /**
  * 註冊所有允許載入的工具（嚴格白名單）
@@ -13,6 +14,27 @@ const TOOLS = Object.freeze({
         module: '../../tools/cultivation/js/index.js'
     })
 });
+
+/**
+ * 左側側邊欄顯示的工具清單（含規劃中、不可點擊項目）
+ * 未來工具開發完成時，在 TOOLS 註冊並將 disabled 改為 false 即可。
+ */
+const NAV_ITEMS = Object.freeze([
+    Object.freeze({
+        toolKey: 'cultivation',
+        labelKey: 'nav.cultivation',
+        label: '修為計算機',
+        disabled: false
+    }),
+    Object.freeze({
+        toolKey: 'artifact-sim',
+        labelKey: 'nav.artifact_sim',
+        label: '裝備強化計算',
+        disabled: true,
+        badgeKey: 'nav.coming_soon',
+        badgeText: '開發中'
+    })
+]);
 
 const DEFAULT_TOOL = 'cultivation';
 const LANG_BADGE_MAP = Object.freeze({
@@ -73,18 +95,32 @@ function sanitizeHtmlFragment(rawHtml) {
 }
 
 /**
- * 更新導覽列 active 狀態
+ * 使用 createNavItem() 動態渲染左側工具導覽列
  */
-function updateNavHighlight(toolKey) {
-    document.querySelectorAll('[data-nav]').forEach((link) => {
-        const isActive = link.getAttribute('data-nav') === toolKey;
-        link.classList.toggle('is-active', isActive);
+function renderSidebarNav(currentToolKey) {
+    const navContainer = document.getElementById('sidebar-nav');
+    if (!navContainer) return;
+
+    const fragment = document.createDocumentFragment();
+    NAV_ITEMS.forEach((item) => {
+        const isActive = !item.disabled && item.toolKey === currentToolKey;
+        const node = createNavItem({
+            toolKey: item.toolKey,
+            labelKey: item.labelKey,
+            label: item.label,
+            active: isActive,
+            disabled: Boolean(item.disabled),
+            badgeKey: item.badgeKey || '',
+            badgeText: item.badgeText || ''
+        });
         if (isActive) {
-            link.setAttribute('aria-current', 'page');
-        } else {
-            link.removeAttribute('aria-current');
+            node.setAttribute('aria-current', 'page');
         }
+        fragment.appendChild(node);
     });
+
+    navContainer.replaceChildren(fragment);
+    applyTranslations(navContainer);
 }
 
 /**
@@ -129,7 +165,7 @@ export async function loadTool(requestedToolKey = null, params = new URLSearchPa
         }
     }
 
-    updateNavHighlight(toolKey);
+    renderSidebarNav(toolKey);
     updateToolStylesheet(config.css);
 
     try {
@@ -145,6 +181,7 @@ export async function loadTool(requestedToolKey = null, params = new URLSearchPa
         const rawHtml = await htmlRes.text();
         container.replaceChildren(sanitizeHtmlFragment(rawHtml));
         applyTranslations(container);
+        renderSidebarNav(toolKey); // 確保語系載入完成後側邊欄文字與徽章同步更新
 
         // 動態載入工具邏輯模組
         const mod = await import(config.module);
@@ -207,6 +244,7 @@ function bindGlobalControls() {
 
             await loadLanguage(nextLang, activeToolKey);
             setBadge(nextLang);
+            renderSidebarNav(activeToolKey || DEFAULT_TOOL);
 
             // 更新網址參數 ?lang= 但不重新載入頁面
             const url = new URL(window.location.href);
@@ -254,7 +292,6 @@ function bindGlobalControls() {
     });
 
     // 攔截站內 [data-nav] 連結，實現無刷新單頁切換
-    // 站內單頁路由攔截
     document.addEventListener('click', (e) => {
         const link = e.target.closest('a[data-nav]');
         if (!link) return;

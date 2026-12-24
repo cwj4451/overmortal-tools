@@ -1,7 +1,7 @@
 // tools/cultivation/js/index.js
 import { applyTranslations, t } from '../../../shared/js/i18n.js';
 import { createProfileStore } from '../../../shared/js/profile-store.js';
-import { fmtNum, getByPath, setByPath } from '../../../shared/js/utils.js';
+import { fmtNum, getByPath, setByPath, deepMerge } from '../../../shared/js/utils.js';
 import { renderCultivationSections } from './sections.js';
 import { loadAllData, calculateAll, findStage, getLayerFromPercent } from './calculator.js';
 import { getRealmOptions, getStageOptionsByRealm } from './data-loader.js';
@@ -117,7 +117,7 @@ function replaceState(target, next) {
     for (const key of Object.keys(target)) {
         delete target[key];
     }
-    Object.assign(target, structuredClone({ ...DEFAULT_STATE, ...next }));
+    Object.assign(target, deepMerge(DEFAULT_STATE, next));
 }
 
 /** 安全更新指定 #meta-* 元素的文字 */
@@ -303,9 +303,7 @@ function updateKpiCards(container, state, res = {}) {
 
     // 1. 每日總修為（主計算方向）
     const dailyTotal = Number(res.mainDailyTotal) || 0;
-    const dailyPctRaw = Number(res.mainDailyPercent) || 0;
-    // 若 calculator.js 回傳小數比例（0~1），乘 100 轉為百分比
-    const dailyPct = dailyPctRaw <= 10 ? dailyPctRaw * 100 : dailyPctRaw;
+    const dailyPct = (Number(res.mainDailyPercent) || 0) * 100;
 
     if (dailyValEl) dailyValEl.textContent = `${fmtNum(dailyTotal)} / ${t('common.day_short')}`;
     if (dailySubEl) {
@@ -423,6 +421,9 @@ function hydrateInputs(container, state) {
 /** 監聽輸入變動 → 更新 state → 透過 onSave 存檔 → 重算 */
 function bindInputs(container, state, onSave, onUpdate, signal) {
     let saveTimer = null;
+    if (signal) {
+        signal.addEventListener('abort', () => clearTimeout(saveTimer), { once: true });
+    }
 
     container.addEventListener('input', (e) => {
         const el = e.target;

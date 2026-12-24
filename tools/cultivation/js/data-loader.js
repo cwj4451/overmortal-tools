@@ -58,7 +58,8 @@ export async function loadAllData() {
         fetchJSON('./tools/cultivation/data/hualingtai.json')
     ]);
 
-    return { realms, realmStages, treasures, hualingtai };
+    const flatStages = buildFlatStages(realms);
+    return { realms, realmStages, treasures, hualingtai, flatStages };
 }
 
 /**

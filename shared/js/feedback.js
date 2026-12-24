@@ -13,24 +13,28 @@ export function initFeedback({ getActiveTool }) {
     const form = dialog.querySelector('form');
     if (!form) return;
 
-    const typeSelect = form.querySelector('select[name="type"], #feedback-type');
-    const messageInput = form.querySelector('textarea[name="message"], #feedback-message');
+    const typeSelect = form.querySelector('select[name="type"], #fb-type, #feedback-type');
+    const messageInput = form.querySelector('textarea[name="message"], #fb-message, #feedback-message');
     const submitBtn = form.querySelector('button[type="submit"]');
 
-    // 建立或取得狀態訊息顯示區
-    let statusEl = form.querySelector('#feedback-status');
+    // 對齊 index.html 內的 #fb-status
+    let statusEl = form.querySelector('#fb-status, #feedback-status');
     if (!statusEl) {
         statusEl = document.createElement('p');
-        statusEl.id = 'feedback-status';
-        statusEl.className = 'feedback-status';
+        statusEl.id = 'fb-status';
+        statusEl.className = 'dialog-status';
+        statusEl.setAttribute('role', 'status');
+        statusEl.setAttribute('aria-live', 'polite');
         statusEl.hidden = true;
         form.appendChild(statusEl);
     }
 
+    let closeTimer = null;
+
     const setStatus = (text, kind = '') => {
         statusEl.hidden = !text;
         statusEl.textContent = text;
-        statusEl.className = kind ? `feedback-status is-${kind}` : 'feedback-status';
+        statusEl.className = kind ? `dialog-status is-${kind}` : 'dialog-status';
     };
 
     const tr = (key, fallback) => {
@@ -75,8 +79,9 @@ export function initFeedback({ getActiveTool }) {
             setStatus(tr('feedback.success', '感謝您的回饋，我們已收到！'), 'success');
             form.reset();
 
-            setTimeout(() => {
-                dialog.close();
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(() => {
+                if (dialog.open) dialog.close();
                 setStatus('');
             }, 1200);
         } catch {
@@ -86,8 +91,10 @@ export function initFeedback({ getActiveTool }) {
         }
     });
 
-    // 關閉彈窗時順便清空提示文字
+    // 關閉彈窗時清除計時器並清空提示文字
     dialog.addEventListener('close', () => {
+        clearTimeout(closeTimer);
+        closeTimer = null;
         setStatus('');
     });
 }

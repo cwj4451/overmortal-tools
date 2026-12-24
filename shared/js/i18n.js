@@ -79,10 +79,10 @@ async function fetchDict(cacheKey, url) {
         const res = await fetch(url, { credentials: 'same-origin' });
         if (!res.ok) return {};
         const data = await res.json();
-        dictCache.set(cacheKey, data && typeof data === 'object' ? data : {});
-        return dictCache.get(cacheKey);
+        const safeData = data && typeof data === 'object' ? data : {};
+        dictCache.set(cacheKey, safeData);
+        return safeData;
     } catch {
-        dictCache.set(cacheKey, {});
         return {};
     }
 }

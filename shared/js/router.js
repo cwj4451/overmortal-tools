@@ -73,16 +73,20 @@ function sanitizeHtmlFragment(rawHtml) {
     const doc = parser.parseFromString(rawHtml, 'text/html');
 
     // 移除危險標籤
-    doc.querySelectorAll('script, iframe, object, embed, link[rel="import"]').forEach((el) => {
+    doc.querySelectorAll('script, iframe, object, embed, link[rel="import"], style, base, meta').forEach((el) => {
         el.remove();
     });
 
-    // 移除所有內嵌 on* 事件屬性與 javascript: 連結
+    // 移除所有內嵌 on* 事件屬性與危險協定連結
     doc.querySelectorAll('*').forEach((el) => {
         for (const attr of Array.from(el.attributes)) {
             const name = attr.name.toLowerCase();
-            const val = attr.value.trim().toLowerCase();
-            if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+            const val = attr.value.replace(/[\u0000-\u001F\s]+/g, '').toLowerCase();
+            if (
+                name.startsWith('on') ||
+                ((name === 'href' || name === 'src') &&
+                    (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html')))
+            ) {
                 el.removeAttribute(attr.name);
             }
         }

@@ -119,7 +119,6 @@ export function predictAfterDays(
         layer: layerInfo.layer,
         subProgressPercent
     };
-    console.log('[days debug] 計算結果', result);
     return result;
 }
 

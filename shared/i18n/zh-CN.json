@@ -1,0 +1,68 @@
+{
+    "site": {
+        "title": "Overmortal Tools｜一念逍遥工具箱",
+        "brand": "Overmortal Tools",
+        "footer": "纯前端工具，所有设置自动保存在您的浏览器中。"
+    },
+    "nav": {
+        "tools_label": "工具列表",
+        "cultivation": "修为计算器"
+    },
+    "common": {
+        "language": "语言",
+        "loading": "加载中...",
+        "load_error": "工具加载失败，请刷新页面。",
+        "cancel": "取消",
+        "submit": "提交",
+        "current_realm": "当前境界",
+        "target_realm": "目标境界",
+        "days": "天",
+        "hours": "小时",
+        "time_format": "{days}天 {hours}小时",
+        "unselected": "— 未选择 —"
+    },
+    "feedback": {
+        "open_btn": "意见反馈",
+        "title": "意见反馈 / 数值勘误",
+        "type_label": "类型",
+        "type_bug": "Bug 反馈",
+        "type_data": "数值勘误",
+        "type_feature": "功能建议",
+        "type_other": "其他",
+        "message_label": "内容描述",
+        "placeholder": "请描述您遇到的问题或建议..."
+    },
+    "stage": {
+        "single": "—",
+        "early": "前期",
+        "mid": "中期",
+        "late": "后期",
+        "layer_1": "一层",
+        "layer_2": "二层",
+        "layer_3": "三层",
+        "layer_4": "四层",
+        "layer_5": "五层",
+        "layer_6": "六层",
+        "layer_7": "七层",
+        "layer_8": "八层",
+        "layer_9": "九层",
+        "layer_10": "十层"
+    },
+    "realm": {
+        "R0": "凡人",
+        "R1": "练气",
+        "R2": "筑基",
+        "R3": "结丹",
+        "R4": "元婴",
+        "R5": "化神",
+        "R6": "返虚",
+        "R7": "合体",
+        "R8": "大乘",
+        "R9": "渡劫",
+        "R10": "真仙",
+        "R11": "金仙",
+        "R12": "太乙",
+        "R13": "大罗",
+        "R14": "道祖"
+    }
+}

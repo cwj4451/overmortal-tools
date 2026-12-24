@@ -12,3 +12,11 @@ export const SITE_CONFIG = Object.freeze({
         feedback: '/api/feedback'
     })
 });
+
+/** 全站與各工具版本號（統一在此修改，三語系自動共用） */
+export const APP_CONFIG = Object.freeze({
+    siteVersion: 'v1.0.0',
+    toolVersions: {
+        cultivation: 'v1.0.0'
+    }
+});

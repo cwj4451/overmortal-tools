@@ -1,14 +1,61 @@
 // tools/cultivation/js/data-loader.js
+import { fetchJSON } from '../../../shared/js/data-cache.js';
+
+/** 讀取並快取境界資料 */
+export function loadRealms() {
+    return fetchJSON('./shared/data/realms.json');
+}
 
 /**
- * 載入修為計算機所需的 4 份靜態 JSON 資料庫
+ * 產生境界下拉選單選項（最前面加上未選擇）
+ */
+export async function getRealmOptions() {
+    const realms = await loadRealms();
+    return [
+        { value: '', label: '— 未選擇 —', labelKey: 'common.unselected' },
+        ...realms
+            .filter((r) => r.enabled !== false)
+            .map((r) => ({
+                value: r.id,
+                label: r.id,
+                labelKey: `realm.${r.id}`
+            }))
+    ];
+}
+
+/**
+ * 產生各境界對應的階段下拉選單選項
+ */
+export function getStageOptionsByRealm(realm) {
+    if (!realm) {
+        return [{ value: '', label: '—' }];
+    }
+    if (realm === 'R0') {
+        return [{ value: 'single', label: '無', labelKey: 'stage.single' }];
+    }
+    if (realm === 'R1') {
+        return Array.from({ length: 10 }, (_, i) => ({
+            value: `layer_${i + 1}`,
+            label: `${i + 1}層`,
+            labelKey: `stage.layer_${i + 1}`
+        }));
+    }
+    return [
+        { value: 'early', label: '前期', labelKey: 'stage.early' },
+        { value: 'mid', label: '中期', labelKey: 'stage.mid' },
+        { value: 'late', label: '後期', labelKey: 'stage.late' }
+    ];
+}
+
+/**
+ * 載入修為計算機所需的 4 份靜態 JSON 資料庫（自動命中記憶體快取）
  */
 export async function loadAllData() {
     const [realms, realmStages, treasures, hualingtai] = await Promise.all([
-        fetch('./shared/data/realms.json').then((r) => r.json()),
-        fetch('./shared/data/realm-stages.json').then((r) => r.json()),
-        fetch('./tools/cultivation/data/treasures.json').then((r) => r.json()),
-        fetch('./tools/cultivation/data/hualingtai.json').then((r) => r.json())
+        loadRealms(),
+        fetchJSON('./shared/data/realm-stages.json'),
+        fetchJSON('./tools/cultivation/data/treasures.json'),
+        fetchJSON('./tools/cultivation/data/hualingtai.json')
     ]);
 
     return { realms, realmStages, treasures, hualingtai };

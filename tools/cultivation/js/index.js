@@ -1,11 +1,18 @@
 // tools/cultivation/js/index.js
-import { applyTranslations, t, getCurrentLang } from '../../../shared/js/i18n.js'; import { saveData, loadData } from '../../../shared/js/storage.js';
+import { applyTranslations, t } from '../../../shared/js/i18n.js';
+import { saveData, loadData } from '../../../shared/js/storage.js';
+import { fmtNum, getByPath, setByPath } from '../../../shared/js/utils.js';
 import { renderCultivationSections } from './sections.js';
 import { loadAllData, calculateAll, findStage, getLayerFromPercent } from './calculator.js';
-
+import { getRealmOptions, getStageOptionsByRealm } from './data-loader.js';
+import { APP_CONFIG } from '../../../shared/js/config.js';
 
 const STORAGE_SCOPE = 'cultivation';
 const STORAGE_KEY = 'state';
+
+// 用來在 unmount() 時器清除事件監聽，避免切換工具後重複觸發
+let langChangeHandler = null;
+let mountAbortController = null;
 
 const DEFAULT_STATE = {
     forecastMode: 'target', // 'target' (目標倒數) | 'days' (指定天數)
@@ -100,24 +107,6 @@ const DEFAULT_STATE = {
     },
 };
 
-/** 依語系格式化數字：英文用 K/M/B，中文用 萬/億 */
-/** 數字簡短格式化（例如 1,520,467 或 1.52億 / 3.05萬，依喜好調整） */
-function fmtNum(val) {
-    const n = Number(val) || 0;
-    const lang = getCurrentLang();
-    if (lang === 'en') {
-        if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
-        if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
-        if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
-        return Math.round(n).toLocaleString('en-US');
-    }
-    const unitYi = lang === 'zh-CN' ? '亿' : '億';
-    const unitWan = lang === 'zh-CN' ? '万' : '萬';
-    if (Math.abs(n) >= 1e8) return `${(n / 1e8).toFixed(2)}${unitYi}`;
-    if (Math.abs(n) >= 1e4) return `${(n / 1e4).toFixed(1)}${unitWan}`;
-    return Math.round(n).toLocaleString('en-US');
-}
-
 /** 安全更新指定 #meta-* 元素的文字 */
 function setMeta(container, id, text) {
     const el = container.querySelector(`#${id}`);
@@ -133,13 +122,13 @@ function partTotal(parts, key) {
 
 
 /**
- * 更新 01、03～08 折疊區塊右側的摘要資訊
+ * 更新 01～08 折疊區塊右側的摘要資訊與重數預判
  * @param {HTMLElement} container
  * @param {object} state
  * @param {object} res - 由 calculator.js 算出的結果物件
  */
 function updateSectionMetas(container, state, res = {}, data = {}) {
-    // 01：計算方向、目標境界、目標階段、目標修為（只讀新鍵名 state.target.*）
+    // 01：計算方向、目標境界、目標階段、目標修為
     const dirKey = state.target?.calcDirection || 'main';
     const dirText = t(`dir.${dirKey}`);
     const realm = state.target?.realm || '';
@@ -155,13 +144,13 @@ function updateSectionMetas(container, state, res = {}, data = {}) {
     // 02：更新四個修練方向的「重數預判」
     const { realms, realmStages } = data || {};
     if (realms && realmStages) {
-        ['main', 'sub', 'third', 'fourth'].forEach((dirKey) => {
-            const badge = container.querySelector(`#dir-${dirKey}-layer`);
+        ['main', 'sub', 'third', 'fourth'].forEach((dk) => {
+            const badge = container.querySelector(`#dir-${dk}-layer`);
             if (!badge) return;
 
-            const info = state.directions?.[dirKey];
-            // 境界或階段任一未選擇，直接隱藏不顯示文字
-            if (!info?.realm || !info?.stage) {
+            const info = state.directions?.[dk];
+            // 未選擇、凡人(R0)、練氣(R1) 皆不顯示重數
+            if (!info?.realm || !info?.stage || info.realm === 'R0' || info.realm === 'R1') {
                 badge.hidden = true;
                 badge.textContent = '';
                 return;
@@ -320,7 +309,8 @@ function updateKpiCards(container, state, res = {}) {
         if (pDays?.realmId) {
             const rName = t(`realm.${pDays.realmId}`);
             const sName = pDays.stageId && pDays.stageId !== 'single' ? t(`stage.${pDays.stageId}`) : '';
-            const layerText = pDays.layer && pDays.layer !== 'full' ? ` ${t('common.layer_fmt', { n: pDays.layer })}` : '';
+            const hideLayer = pDays.realmId === 'R0' || pDays.realmId === 'R1';
+            const layerText = !hideLayer && pDays.layer && pDays.layer !== 'full' ? ` ${t('common.layer_fmt', { n: pDays.layer })}` : '';
             const pctStr = `${(Number(pDays.percent || 0) * 100).toFixed(2)}%`;
 
             if (forecastValEl) {
@@ -361,40 +351,6 @@ function updateKpiCards(container, state, res = {}) {
     }
 }
 
-// 讀取或寫入巢狀物件路徑的小工具（例如 'treasures.bottle.star'）
-function getByPath(obj, path) {
-    return path.split('.').reduce((acc, k) => (acc ? acc[k] : undefined), obj);
-}
-
-function setByPath(obj, path, value) {
-    const keys = path.split('.');
-    const last = keys.pop();
-    const target = keys.reduce((acc, k) => (acc[k] ??= {}), obj);
-    target[last] = value;
-}
-
-/** 產生各境界對應的階段選項 */
-function getStageOptionsByRealm(realm) {
-    if (!realm) {
-        return [{ value: '', label: '—' }];
-    }
-    if (realm === 'R0') {
-        return [{ value: 'single', label: '無', labelKey: 'stage.single' }];
-    }
-    if (realm === 'R1') {
-        return Array.from({ length: 10 }, (_, i) => ({
-            value: `layer_${i + 1}`,
-            label: `${i + 1}層`,
-            labelKey: `stage.layer_${i + 1}`
-        }));
-    }
-    return [
-        { value: 'early', label: '前期', labelKey: 'stage.early' },
-        { value: 'mid', label: '中期', labelKey: 'stage.mid' },
-        { value: 'late', label: '後期', labelKey: 'stage.late' }
-    ];
-}
-
 /** 動態更新指定階段 <select> 的選項，並確保 value 合法 */
 function syncStageSelect(stageSelect, realm, state, stagePath) {
     if (!stageSelect) return;
@@ -424,7 +380,7 @@ function syncStageSelect(stageSelect, realm, state, stagePath) {
     setByPath(state, stagePath, nextVal);
 }
 
-/** 1. 把 state 裡的數值還原到畫面上所有 input / select */
+/** 把 state 裡的數值還原到畫面上所有 input / select */
 function hydrateInputs(container, state) {
     container.querySelectorAll('[data-bind], [data-bind-pct], [data-bind-bool]').forEach((el) => {
         const path = el.dataset.bind || el.dataset.bindPct || el.dataset.bindBool;
@@ -442,16 +398,16 @@ function hydrateInputs(container, state) {
     });
 }
 
-/** 2. 監聽輸入變動 → 更新 state → 寫入 localStorage → 重算 */
-function bindInputs(container, state, onUpdate) {
+/** 監聽輸入變動 → 更新 state → 寫入 localStorage → 重算 */
+function bindInputs(container, state, onUpdate, signal) {
     let saveTimer = null;
+
     container.addEventListener('input', (e) => {
         const el = e.target;
         const path = el.dataset.bind || el.dataset.bindPct || el.dataset.bindBool;
         if (!path) return;
 
         let value;
-        // console.log(path, value)
         if (el.dataset.bindBool !== undefined) {
             value = el.checked;
         } else if (el.dataset.bindPct !== undefined) {
@@ -471,35 +427,15 @@ function bindInputs(container, state, onUpdate) {
         }, 300);
 
         onUpdate(state);
-    });
+    }, { signal });
 
-    // select / checkbox 在部分瀏覽器只會觸發 change，這裡也保險綁定
     container.addEventListener('change', (e) => {
-        if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') {
-            e.target.dispatchEvent(new Event('input', { bubbles: true }));
+        const el = e.target;
+        if (el.tagName === 'SELECT' || el.type === 'checkbox') {
+            if (el.id && el.id.endsWith('-realm')) return;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
         }
-    });
-}
-
-/** 讀取 realms.json，並在最前面加上空的未選擇項目 */
-async function getRealmOptions() {
-    const res = await fetch('./shared/data/realms.json');
-    if (!res.ok) {
-        throw new Error(`無法載入 realms.json (HTTP ${res.status})`);
-    }
-    const realms = await res.json();
-
-    return [
-        // ★ 新增的空選項（不放進 realm.* 字典）
-        { value: '', label: '— 未選擇 —', labelKey: 'common.unselected' },
-        ...realms
-            .filter((r) => r.enabled !== false)
-            .map((r) => ({
-                value: r.id,
-                label: r.id,
-                labelKey: `realm.${r.id}`
-            }))
-    ];
+    }, { signal });
 }
 
 function recalculate(container, state, data) {
@@ -509,6 +445,16 @@ function recalculate(container, state, data) {
 }
 
 export async function mount(container, params) {
+    unmount();
+
+    const versionEl = document.querySelector('#tool-version');
+    if (versionEl) {
+        versionEl.textContent = APP_CONFIG.toolVersions.cultivation;
+    }
+
+    mountAbortController = new AbortController();
+    const { signal } = mountAbortController;
+
     const savedState = loadData(STORAGE_SCOPE, STORAGE_KEY, null);
     const state = savedState ? { ...DEFAULT_STATE, ...savedState } : structuredClone(DEFAULT_STATE);
 
@@ -550,7 +496,7 @@ export async function mount(container, params) {
             syncStageSelect(stageEl, realmEl.value, state, stagePath);
             saveData(STORAGE_SCOPE, STORAGE_KEY, state);
             recalculate(container, state, data);
-        });
+        }, { signal });
     });
 
     const modeSelect = container.querySelector('#kpi-mode-select');
@@ -560,16 +506,30 @@ export async function mount(container, params) {
             state.forecastMode = modeSelect.value;
             saveData(STORAGE_SCOPE, STORAGE_KEY, state);
             recalculate(container, state, data);
-        });
+        }, { signal });
     }
 
     // 切換語言時，立刻重繪各區塊右側的動態摘要文字與數字單位（萬/億 ↔ K/M/B）
-    const onLangChange = () => {
+    langChangeHandler = () => {
         recalculate(container, state, data);
     };
-    window.addEventListener('om:lang-change', onLangChange);
+    window.addEventListener('om:lang-change', langChangeHandler);
 
-    bindInputs(container, state, (currentState) => recalculate(container, currentState, data));
+    bindInputs(container, state, (currentState) => recalculate(container, currentState, data), signal);
 
-    recalculate(container, state, data)
+    recalculate(container, state, data);
+}
+
+/** 供 router.js 切換工具時清理所有事件監聽器 */
+export function unmount() {
+    if (mountAbortController) {
+        mountAbortController.abort();
+        mountAbortController = null;
+    }
+    if (langChangeHandler) {
+        window.removeEventListener('om:lang-change', langChangeHandler);
+        langChangeHandler = null;
+    }
+    const versionEl = document.querySelector('#tool-version');
+    if (versionEl) versionEl.textContent = '';
 }

@@ -6,7 +6,9 @@
     },
     "nav": {
         "tools_label": "工具列表",
-        "cultivation": "修為計算機"
+        "coming_soon": "開發中",
+        "cultivation": "修為計算機",
+        "artifact_sim": "裝備強化計算機"
     },
     "common": {
         "language": "語言",

@@ -6,7 +6,9 @@
     },
     "nav": {
         "tools_label": "Tools",
-        "cultivation": "Cultivation Calculator"
+        "coming_soon": "Coming Soon",
+        "cultivation": "Cultivation Calculator",
+        "artifact_sim": "Gear Enhance Calculator"
     },
     "common": {
         "language": "Language",

@@ -6,7 +6,9 @@
     },
     "nav": {
         "tools_label": "工具列表",
-        "cultivation": "修为计算器"
+        "coming_soon": "开发中",
+        "cultivation": "修为计算器",
+        "artifact_sim": "装备强化计算器"
     },
     "common": {
         "language": "语言",

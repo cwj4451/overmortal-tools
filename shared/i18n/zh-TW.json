@@ -64,5 +64,21 @@
         "R12": "太乙",
         "R13": "大羅",
         "R14": "道祖"
+    },
+    "profile": {
+        "label": "方案",
+        "default_name": "主方案",
+        "add": "新增",
+        "rename": "改名",
+        "delete": "刪除",
+        "prompt_add": "請輸入新方案名稱：",
+        "prompt_rename": "請輸入新的方案名稱：",
+        "confirm_delete": "確定要刪除方案「{name}」嗎？",
+        "cannot_delete_last": "至少需保留一組方案",
+        "share": "分享",
+        "share_copied": "已複製分享連結！",
+        "share_copy_failed": "複製失敗，請手動複製：\n{url}",
+        "shared_default_name": "分享方案",
+        "confirm_import_shared": "偵測到分享連結的資料「{name}」，是否存為新方案？\n（取消則不匯入）"
     }
 }

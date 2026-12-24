@@ -1,4 +1,20 @@
 <!-- tools/cultivation/view.html -->
+<!-- 方案管理列（問題 4） -->
+<div class="profile-bar">
+    <div class="profile-left">
+        <label for="profile-select" data-i18n="profile.label">方案</label>
+        <select id="profile-select" class="profile-select"></select>
+    </div>
+    <div class="profile-actions">
+        <button type="button" id="btn-profile-add" class="btn-secondary btn-sm" data-i18n="profile.add">新增</button>
+        <button type="button" id="btn-profile-rename" class="btn-secondary btn-sm"
+            data-i18n="profile.rename">改名</button>
+        <button type="button" id="btn-profile-delete" class="btn-secondary btn-sm btn-danger-outline"
+            data-i18n="profile.delete">刪除</button>
+        <button type="button" id="btn-profile-share" class="btn-primary btn-sm" data-i18n="profile.share">分享</button>
+    </div>
+</div>
+
 <div class="cultivation-view">
     <!-- KPI 關鍵數據摘要列 -->
     <section class="kpi-grid" aria-label="KPI 摘要">

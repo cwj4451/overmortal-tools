@@ -69,5 +69,21 @@
         "R12": "Supreme",
         "R13": "Interminium",
         "R14": "Empyrean"
+    },
+    "profile": {
+        "label": "Profile",
+        "default_name": "Main",
+        "add": "New",
+        "rename": "Rename",
+        "delete": "Delete",
+        "prompt_add": "Enter new profile name:",
+        "prompt_rename": "Enter new name for profile:",
+        "confirm_delete": "Delete profile \"{name}\"?",
+        "cannot_delete_last": "At least one profile must remain",
+        "share": "Share",
+        "share_copied": "Share link copied!",
+        "share_copy_failed": "Copy failed, please copy manually:\n{url}",
+        "shared_default_name": "Shared Profile",
+        "confirm_import_shared": "Shared profile \"{name}\" detected. Save as a new profile?"
     }
 }

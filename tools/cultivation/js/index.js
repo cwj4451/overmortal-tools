@@ -1,16 +1,21 @@
 // tools/cultivation/js/index.js
 import { applyTranslations, t } from '../../../shared/js/i18n.js';
-import { saveData, loadData } from '../../../shared/js/storage.js';
+import { createProfileStore } from '../../../shared/js/profile-store.js';
 import { fmtNum, getByPath, setByPath } from '../../../shared/js/utils.js';
 import { renderCultivationSections } from './sections.js';
 import { loadAllData, calculateAll, findStage, getLayerFromPercent } from './calculator.js';
 import { getRealmOptions, getStageOptionsByRealm } from './data-loader.js';
 import { APP_CONFIG } from '../../../shared/js/config.js';
+import {
+    buildShareUrl,
+    readShareDataFromUrl,
+    clearShareParamsFromUrl,
+    copyToClipboard
+} from '../../../shared/js/share.js';
 
 const STORAGE_SCOPE = 'cultivation';
-const STORAGE_KEY = 'state';
 
-// 用來在 unmount() 時器清除事件監聽，避免切換工具後重複觸發
+// 用來在 unmount() 時清除事件監聽，避免切換工具後重複觸發
 let langChangeHandler = null;
 let mountAbortController = null;
 
@@ -18,7 +23,7 @@ const DEFAULT_STATE = {
     forecastMode: 'target', // 'target' (目標倒數) | 'days' (指定天數)
     target: {
         calcDirection: 'main',
-        realm: '',        // 依你 realms.json 的實際 ID 調整
+        realm: '', // 依你 realms.json 的實際 ID 調整
         stage: '',
         percent: 0,
         calcDays: 30
@@ -102,10 +107,18 @@ const DEFAULT_STATE = {
         fuzeCritProb: 0
     },
     wanYao: {
-        mode: 'eat',        // 'eat' (有就吃) | 'save' (存著)
+        mode: 'eat', // 'eat' (有就吃) | 'save' (存著)
         weeklyCount: 0
-    },
+    }
 };
+
+/** 將新方案的資料原地覆蓋進同一個 state 物件（不破壞事件監聽器的參考） */
+function replaceState(target, next) {
+    for (const key of Object.keys(target)) {
+        delete target[key];
+    }
+    Object.assign(target, structuredClone({ ...DEFAULT_STATE, ...next }));
+}
 
 /** 安全更新指定 #meta-* 元素的文字 */
 function setMeta(container, id, text) {
@@ -310,7 +323,10 @@ function updateKpiCards(container, state, res = {}) {
             const rName = t(`realm.${pDays.realmId}`);
             const sName = pDays.stageId && pDays.stageId !== 'single' ? t(`stage.${pDays.stageId}`) : '';
             const hideLayer = pDays.realmId === 'R0' || pDays.realmId === 'R1';
-            const layerText = !hideLayer && pDays.layer && pDays.layer !== 'full' ? ` ${t('common.layer_fmt', { n: pDays.layer })}` : '';
+            const layerText =
+                !hideLayer && pDays.layer && pDays.layer !== 'full'
+                    ? ` ${t('common.layer_fmt', { n: pDays.layer })}`
+                    : '';
             const pctStr = `${(Number(pDays.percent || 0) * 100).toFixed(2)}%`;
 
             if (forecastValEl) {
@@ -343,10 +359,16 @@ function updateKpiCards(container, state, res = {}) {
             if (forecastSubEl) forecastSubEl.textContent = sub;
         } else if (pTarget.status === 'overflow' || (pTarget.remainingExp !== undefined && pTarget.remainingExp <= 0)) {
             if (forecastValEl) forecastValEl.textContent = t('status.reached');
-            if (forecastSubEl) forecastSubEl.textContent = t('kpi.overflow_exp', { val: fmtNum(Math.abs(pTarget.remainingExp || 0)) });
+            if (forecastSubEl) {
+                forecastSubEl.textContent = t('kpi.overflow_exp', {
+                    val: fmtNum(Math.abs(pTarget.remainingExp || 0))
+                });
+            }
         } else {
             if (forecastValEl) forecastValEl.textContent = '--';
-            if (forecastSubEl) forecastSubEl.textContent = pTarget.status ? t(`status.${pTarget.status}`) : t('kpi.need_daily');
+            if (forecastSubEl) {
+                forecastSubEl.textContent = pTarget.status ? t(`status.${pTarget.status}`) : t('kpi.need_daily');
+            }
         }
     }
 }
@@ -398,8 +420,8 @@ function hydrateInputs(container, state) {
     });
 }
 
-/** 監聽輸入變動 → 更新 state → 寫入 localStorage → 重算 */
-function bindInputs(container, state, onUpdate, signal) {
+/** 監聽輸入變動 → 更新 state → 透過 onSave 存檔 → 重算 */
+function bindInputs(container, state, onSave, onUpdate, signal) {
     let saveTimer = null;
 
     container.addEventListener('input', (e) => {
@@ -423,7 +445,7 @@ function bindInputs(container, state, onUpdate, signal) {
         // 防抖（300ms）：避免連續打字時頻繁寫入 localStorage
         clearTimeout(saveTimer);
         saveTimer = setTimeout(() => {
-            saveData(STORAGE_SCOPE, STORAGE_KEY, state);
+            onSave();
         }, 300);
 
         onUpdate(state);
@@ -455,8 +477,28 @@ export async function mount(container, params) {
     mountAbortController = new AbortController();
     const { signal } = mountAbortController;
 
-    const savedState = loadData(STORAGE_SCOPE, STORAGE_KEY, null);
-    const state = savedState ? { ...DEFAULT_STATE, ...savedState } : structuredClone(DEFAULT_STATE);
+    const profileStore = createProfileStore({
+        scope: STORAGE_SCOPE,
+        defaultState: DEFAULT_STATE,
+        defaultName: t('profile.default_name') || '主方案'
+    });
+
+    // 檢查網址是否帶有分享資料（?tool=cultivation&data=...）
+    const shared = readShareDataFromUrl();
+    if (shared) {
+        const importName = shared.name || t('profile.shared_default_name') || '分享方案';
+        if (confirm(t('profile.confirm_import_shared', { name: importName }))) {
+            // 加上 false：不覆蓋原本啟用中的最後一個方案，直接另存為新方案
+            profileStore.add(importName, shared.state, false);
+        }
+        // 不論是否匯入，都清掉網址上的 data 參數，避免重新整理重複跳出提示
+        clearShareParamsFromUrl();
+    }
+
+    // 固定使用同一個 state 物件參考，切換方案時透過 replaceState() 原地更新
+    const state = profileStore.getActiveState();
+    const profileSelect = container.querySelector('#profile-select');
+    profileStore.renderSelect(profileSelect);
 
     const realmOptions = await getRealmOptions();
     const sectionsRoot = container.querySelector('#cultivation-sections');
@@ -464,7 +506,7 @@ export async function mount(container, params) {
 
     const data = await loadAllData();
 
-    // 1. 定義所有成對的「境界」與「階段」路徑
+    // 定義所有成對的「境界」與「階段」路徑
     const realmStagePairs = [
         { realm: 'target-realm', realmPath: 'target.realm', stage: 'target-stage', stagePath: 'target.stage' },
         { realm: 'dir-main-realm', realmPath: 'directions.main.realm', stage: 'dir-main-stage', stagePath: 'directions.main.stage' },
@@ -473,20 +515,87 @@ export async function mount(container, params) {
         { realm: 'dir-fourth-realm', realmPath: 'directions.fourth.realm', stage: 'dir-fourth-stage', stagePath: 'directions.fourth.stage' }
     ];
 
-    // 2. 先根據 state 裡存的境界，建立對應的階段 <option>（練氣就會直接長出 1~10 層）
+    const applyStateToUI = () => {
+        realmStagePairs.forEach(({ realmPath, stage, stagePath }) => {
+            const stageEl = container.querySelector(`#${stage}`);
+            syncStageSelect(stageEl, getByPath(state, realmPath), state, stagePath);
+        });
+        hydrateInputs(container, state);
+        const modeSelect = container.querySelector('#kpi-mode-select');
+        if (modeSelect) modeSelect.value = state.forecastMode || 'target';
+        recalculate(container, state, data);
+    };
+
+    // 切換方案
+    profileSelect?.addEventListener('change', () => {
+        const nextState = profileStore.switchTo(profileSelect.value, state);
+        if (!nextState) return;
+        replaceState(state, nextState);
+        applyStateToUI();
+    }, { signal });
+
+    // 新增方案
+    container.querySelector('#btn-profile-add')?.addEventListener('click', () => {
+        const name = prompt(t('profile.prompt_add'));
+        if (!profileStore.add(name, state)) return;
+        profileStore.renderSelect(profileSelect);
+        applyStateToUI();
+    }, { signal });
+
+    // 改名
+    container.querySelector('#btn-profile-rename')?.addEventListener('click', () => {
+        const current = profileStore.activeItem;
+        if (!current) return;
+        const name = prompt(t('profile.prompt_rename'), current.name);
+        if (!profileStore.rename(name)) return;
+        profileStore.renderSelect(profileSelect);
+    }, { signal });
+
+    // 刪除
+    container.querySelector('#btn-profile-delete')?.addEventListener('click', () => {
+        if (profileStore.count <= 1) {
+            alert(t('profile.cannot_delete_last'));
+            return;
+        }
+        const current = profileStore.activeItem;
+        if (!confirm(t('profile.confirm_delete', { name: current.name }))) return;
+        const nextState = profileStore.removeActive();
+        if (!nextState) return;
+        replaceState(state, nextState);
+        profileStore.renderSelect(profileSelect);
+        applyStateToUI();
+    }, { signal });
+
+    // 分享當前方案（產生網址並複製到剪貼簿）
+    container.querySelector('#btn-profile-share')?.addEventListener('click', async () => {
+        const current = profileStore.activeItem;
+        const url = buildShareUrl({
+            tool: STORAGE_SCOPE,
+            state,
+            name: current?.name || ''
+        });
+        const ok = await copyToClipboard(url);
+        if (ok) {
+            alert(t('profile.share_copied'));
+        } else {
+            prompt(t('profile.share_copy_failed', { url }), url);
+        }
+    }, { signal });
+
+    // 初始化階段選單、翻譯與表單數值
     realmStagePairs.forEach(({ realmPath, stage, stagePath }) => {
         const stageEl = container.querySelector(`#${stage}`);
         const savedRealm = getByPath(state, realmPath);
         syncStageSelect(stageEl, savedRealm, state, stagePath);
     });
 
-    // 3. 套用三語翻譯
+    // 套用三語翻譯
     applyTranslations(container);
 
-    // 4. 最後才把所有存檔值（包含境界與剛剛建好的階段選項）填回畫面
+    // 最後才把所有存檔值（包含境界與剛剛建好的階段選項）填回畫面
     hydrateInputs(container, state);
 
-    // 5. 綁定境界切換時的連動監聽
+    // 綁定境界切換時的連動監聽
     realmStagePairs.forEach(({ realm, stage, stagePath }) => {
         const realmEl = container.querySelector(`#${realm}`);
         const stageEl = container.querySelector(`#${stage}`);
@@ -494,7 +603,7 @@ export async function mount(container, params) {
 
         realmEl.addEventListener('change', () => {
             syncStageSelect(stageEl, realmEl.value, state, stagePath);
-            saveData(STORAGE_SCOPE, STORAGE_KEY, state);
+            profileStore.saveActive(state);
             recalculate(container, state, data);
         }, { signal });
     });
@@ -504,18 +613,23 @@ export async function mount(container, params) {
         modeSelect.value = state.forecastMode || 'target';
         modeSelect.addEventListener('change', () => {
             state.forecastMode = modeSelect.value;
-            saveData(STORAGE_SCOPE, STORAGE_KEY, state);
+            profileStore.saveActive(state);
             recalculate(container, state, data);
         }, { signal });
     }
 
-    // 切換語言時，立刻重繪各區塊右側的動態摘要文字與數字單位（萬/億 ↔ K/M/B）
     langChangeHandler = () => {
         recalculate(container, state, data);
     };
     window.addEventListener('om:lang-change', langChangeHandler);
 
-    bindInputs(container, state, (currentState) => recalculate(container, currentState, data), signal);
+    bindInputs(
+        container,
+        state,
+        () => profileStore.saveActive(state),
+        (currentState) => recalculate(container, currentState, data),
+        signal
+    );
 
     recalculate(container, state, data);
 }

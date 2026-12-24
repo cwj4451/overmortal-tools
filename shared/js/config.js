@@ -17,6 +17,6 @@ export const SITE_CONFIG = Object.freeze({
 export const APP_CONFIG = Object.freeze({
     siteVersion: 'v1.0.0',
     toolVersions: {
-        cultivation: 'v1.0.0'
+        cultivation: 'v1.1.0'
     }
 });

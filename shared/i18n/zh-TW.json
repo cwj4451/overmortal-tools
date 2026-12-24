@@ -34,7 +34,10 @@
         "err_short": "請至少輸入 3 個字以上的內容。",
         "sending": "傳送中...",
         "success": "感謝您的回饋，我們已收到！",
-        "error": "傳送失敗，請稍後再試。"
+        "error": "傳送失敗，請稍後再試。",
+        "image": "附圖（選填，僅限 JPG / PNG / WebP，最大 4MB）",
+        "err_file_type": "僅支援 JPG、PNG 或 WebP 格式的圖片。",
+        "err_file_size": "圖片大小不可超過 4MB。"
     },
     "stage": {
         "single": "—",

@@ -33,7 +33,10 @@
         "err_short": "Please enter at least 3 characters.",
         "sending": "Sending...",
         "success": "Thank you! Your feedback has been received.",
-        "error": "Failed to send. Please try again later."
+        "error": "Failed to send. Please try again later.",
+        "image": "Screenshot (Optional, JPG / PNG / WebP, max 4MB)",
+        "err_file_type": "Only JPG, PNG, or WebP images are allowed.",
+        "err_file_size": "Image size must not exceed 4MB."
     },
     "direction": {
         "main": "Primary Path",

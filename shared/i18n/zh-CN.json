@@ -34,7 +34,10 @@
         "err_short": "请至少输入 3 个字以上的内容。",
         "sending": "发送中...",
         "success": "感谢您的反馈，我们已收到！",
-        "error": "发送失败，请稍后重试。"
+        "error": "发送失败，请稍后重试。",
+        "image": "附图（选填，仅限 JPG / PNG / WebP，最大 4MB）",
+        "err_file_type": "仅支持 JPG、PNG 或 WebP 格式的图片。",
+        "err_file_size": "图片大小不可超过 4MB。"
     },
     "stage": {
         "single": "—",

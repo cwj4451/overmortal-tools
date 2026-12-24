@@ -30,14 +30,11 @@
         "type_feature": "功能建议",
         "type_other": "其他",
         "message_label": "内容描述",
-        "placeholder": "请描述您遇到的问题或建议...",
+        "placeholder": "请描述遇到的问题、建议或勘误内容...（如需提供截图，请附上第三方图床链接，例如 Imgur、Discord 图片链接等）",
         "err_short": "请至少输入 3 个字以上的内容。",
         "sending": "发送中...",
         "success": "感谢您的反馈，我们已收到！",
-        "error": "发送失败，请稍后重试。",
-        "image": "附图（选填，仅限 JPG / PNG / WebP，最大 4MB）",
-        "err_file_type": "仅支持 JPG、PNG 或 WebP 格式的图片。",
-        "err_file_size": "图片大小不可超过 4MB。"
+        "error": "发送失败，请稍后重试。"
     },
     "stage": {
         "single": "—",

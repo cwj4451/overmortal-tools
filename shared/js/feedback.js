@@ -1,9 +1,6 @@
 // shared/js/feedback.js
 import { getCurrentLang, t } from './i18n.js';
 
-const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
-const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
-
 /**
  * 初始化全站意見回饋彈窗（綁定 <dialog id="feedback-dialog"> 內的表單）
  * @param {object} options
@@ -18,7 +15,6 @@ export function initFeedback({ getActiveTool }) {
 
     const typeSelect = form.querySelector('select[name="type"], #feedback-type');
     const messageInput = form.querySelector('textarea[name="message"], #feedback-message');
-    const imageInput = form.querySelector('#feedback-image, input[type="file"]');
     const submitBtn = form.querySelector('button[type="submit"]');
 
     // 建立或取得狀態訊息顯示區
@@ -51,38 +47,24 @@ export function initFeedback({ getActiveTool }) {
             return;
         }
 
-        const file = imageInput?.files?.[0] || null;
-        if (file) {
-            if (!ALLOWED_MIME.includes(file.type)) {
-                setStatus(tr('feedback.err_file_type', '僅支援 JPG、PNG 或 WebP 格式的圖片。'), 'error');
-                return;
-            }
-            if (file.size > MAX_FILE_SIZE) {
-                setStatus(tr('feedback.err_file_size', '圖片大小不可超過 4MB。'), 'error');
-                return;
-            }
-        }
-
         const versionEl = document.getElementById('tool-version');
-        const formData = new FormData();
-        formData.append('type', typeSelect?.value || 'other');
-        formData.append('message', message);
-        formData.append('tool', typeof getActiveTool === 'function' ? getActiveTool() : 'cultivation');
-        formData.append('lang', getCurrentLang());
-        formData.append('version', versionEl?.textContent?.trim() || '');
-        formData.append('url', window.location.href);
-        if (file) {
-            formData.append('image', file);
-        }
+        const payload = {
+            type: typeSelect?.value || 'other',
+            message,
+            tool: typeof getActiveTool === 'function' ? getActiveTool() : 'cultivation',
+            lang: getCurrentLang(),
+            version: versionEl?.textContent?.trim() || '',
+            url: window.location.href
+        };
 
         if (submitBtn) submitBtn.disabled = true;
         setStatus(tr('feedback.sending', '傳送中...'), 'loading');
 
         try {
-            // 注意：使用 FormData 時「不要」手動設定 Content-Type header，瀏覽器會自動帶上 boundary
             const res = await fetch('/api/feedback', {
                 method: 'POST',
-                body: formData
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
             });
 
             const data = await res.json().catch(() => ({}));

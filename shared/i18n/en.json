@@ -29,7 +29,11 @@
         "type_feature": "Feature Request",
         "type_other": "Other",
         "message_label": "Description",
-        "placeholder": "Please describe the issue or suggestion..."
+        "placeholder": "Please describe the issue or suggestion...",
+        "err_short": "Please enter at least 3 characters.",
+        "sending": "Sending...",
+        "success": "Thank you! Your feedback has been received.",
+        "error": "Failed to send. Please try again later."
     },
     "direction": {
         "main": "Primary Path",

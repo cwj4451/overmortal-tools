@@ -333,3 +333,22 @@
     border-color: var(--danger, #e5484d);
     color: var(--danger, #e5484d);
 }
+
+/* ===== 意見回饋狀態訊息 ===== */
+.feedback-status {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.feedback-status.is-loading {
+    color: var(--muted);
+}
+
+.feedback-status.is-success {
+    color: var(--accent, #2ec4b6);
+}
+
+.feedback-status.is-error {
+    color: var(--danger, #e5484d);
+}

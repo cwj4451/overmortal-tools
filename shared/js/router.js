@@ -2,6 +2,7 @@
 import { detectLang, loadLanguage, applyTranslations, t } from './i18n.js';
 import { SITE_CONFIG } from './config.js';
 import { createNavItem } from './components.js';
+import { initFeedback } from './feedback.js';
 
 /**
  * 註冊所有允許載入的工具（嚴格白名單）
@@ -290,6 +291,8 @@ function bindGlobalControls() {
     document.getElementById('btn-close-feedback')?.addEventListener('click', () => {
         fbDialog?.close();
     });
+
+    initFeedback({ getActiveTool: () => activeToolKey || DEFAULT_TOOL });
 
     // 攔截站內 [data-nav] 連結，實現無刷新單頁切換
     document.addEventListener('click', (e) => {

@@ -30,7 +30,11 @@
         "type_feature": "功能建议",
         "type_other": "其他",
         "message_label": "内容描述",
-        "placeholder": "请描述您遇到的问题或建议..."
+        "placeholder": "请描述您遇到的问题或建议...",
+        "err_short": "请至少输入 3 个字以上的内容。",
+        "sending": "发送中...",
+        "success": "感谢您的反馈，我们已收到！",
+        "error": "发送失败，请稍后重试。"
     },
     "stage": {
         "single": "—",

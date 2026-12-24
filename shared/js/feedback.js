@@ -30,6 +30,12 @@ export function initFeedback({ getActiveTool }) {
     }
 
     let closeTimer = null;
+    let submitSeq = 0; // 用來標記目前這一次送出，關窗後舊回應就不再關窗
+
+    const cancelPendingClose = () => {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+    };
 
     const setStatus = (text, kind = '') => {
         statusEl.hidden = !text;
@@ -44,6 +50,7 @@ export function initFeedback({ getActiveTool }) {
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        cancelPendingClose();
 
         const message = (messageInput?.value || '').trim();
         if (message.length < 3) {
@@ -61,6 +68,7 @@ export function initFeedback({ getActiveTool }) {
             url: window.location.href
         };
 
+        const mySeq = ++submitSeq;
         if (submitBtn) submitBtn.disabled = true;
         setStatus(tr('feedback.sending', '傳送中...'), 'loading');
 
@@ -76,25 +84,34 @@ export function initFeedback({ getActiveTool }) {
                 throw new Error(data.error || `HTTP ${res.status}`);
             }
 
+            // 等待回應期間若使用者已關閉或重開彈窗，就不動畫面也不倒數關窗
+            if (mySeq !== submitSeq) return;
+
             setStatus(tr('feedback.success', '感謝您的回饋，我們已收到！'), 'success');
             form.reset();
 
-            clearTimeout(closeTimer);
+            cancelPendingClose();
             closeTimer = setTimeout(() => {
-                if (dialog.open) dialog.close();
-                setStatus('');
+                if (mySeq === submitSeq && dialog.open) {
+                    dialog.close();
+                    setStatus('');
+                }
             }, 1200);
         } catch {
+            if (mySeq !== submitSeq) return;
             setStatus(tr('feedback.error', '傳送失敗，請稍後再試。'), 'error');
         } finally {
-            if (submitBtn) submitBtn.disabled = false;
+            if (mySeq === submitSeq && submitBtn) {
+                submitBtn.disabled = false;
+            }
         }
     });
 
-    // 關閉彈窗時清除計時器並清空提示文字
+    // 關閉彈窗時：讓所有飛行中的舊請求失效、清除計時器並復原按鈕
     dialog.addEventListener('close', () => {
-        clearTimeout(closeTimer);
-        closeTimer = null;
+        submitSeq++;
+        cancelPendingClose();
         setStatus('');
+        if (submitBtn) submitBtn.disabled = false;
     });
 }

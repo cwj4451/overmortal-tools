@@ -2,6 +2,7 @@
 import { detectLang, loadLanguage, applyTranslations, t } from './i18n.js';
 import { SITE_CONFIG } from './config.js';
 import { createNavItem } from './components.js';
+import { initFeedback } from './feedback.js';
 
 /**
  * 註冊所有允許載入的工具（嚴格白名單）
@@ -72,16 +73,20 @@ function sanitizeHtmlFragment(rawHtml) {
     const doc = parser.parseFromString(rawHtml, 'text/html');
 
     // 移除危險標籤
-    doc.querySelectorAll('script, iframe, object, embed, link[rel="import"]').forEach((el) => {
+    doc.querySelectorAll('script, iframe, object, embed, link[rel="import"], style, base, meta').forEach((el) => {
         el.remove();
     });
 
-    // 移除所有內嵌 on* 事件屬性與 javascript: 連結
+    // 移除所有內嵌 on* 事件屬性與危險協定連結
     doc.querySelectorAll('*').forEach((el) => {
         for (const attr of Array.from(el.attributes)) {
             const name = attr.name.toLowerCase();
-            const val = attr.value.trim().toLowerCase();
-            if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+            const val = attr.value.replace(/[\u0000-\u001F\s]+/g, '').toLowerCase();
+            if (
+                name.startsWith('on') ||
+                ((name === 'href' || name === 'src') &&
+                    (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html')))
+            ) {
                 el.removeAttribute(attr.name);
             }
         }
@@ -290,6 +295,8 @@ function bindGlobalControls() {
     document.getElementById('btn-close-feedback')?.addEventListener('click', () => {
         fbDialog?.close();
     });
+
+    initFeedback({ getActiveTool: () => activeToolKey || DEFAULT_TOOL });
 
     // 攔截站內 [data-nav] 連結，實現無刷新單頁切換
     document.addEventListener('click', (e) => {

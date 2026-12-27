@@ -38,3 +38,30 @@ export function setByPath(obj, path, value) {
     const target = keys.reduce((acc, k) => (acc[k] ??= {}), obj);
     target[last] = value;
 }
+
+/**
+ * 深層合併物件（以 base 為骨架，用 patch 逐層覆蓋；避免舊存檔缺少子欄位時變成 undefined）
+ * @param {object} base - 預設物件
+ * @param {object} patch - 外部傳入的資料物件
+ * @returns {object} 深拷貝合併後的新物件
+ */
+export function deepMerge(base, patch) {
+    const result = structuredClone(base);
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+        return result;
+    }
+
+    for (const [key, val] of Object.entries(patch)) {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+
+        const baseVal = result[key];
+        const isPlainObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+
+        if (isPlainObj(baseVal) && isPlainObj(val)) {
+            result[key] = deepMerge(baseVal, val);
+        } else if (val !== undefined) {
+            result[key] = structuredClone(val);
+        }
+    }
+    return result;
+}

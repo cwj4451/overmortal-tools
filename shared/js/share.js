@@ -54,6 +54,8 @@ export function buildShareUrl({ tool, state, name = '', lang = '' }) {
     return url.toString();
 }
 
+const MAX_SHARE_DATA_LENGTH = 16384; // 限制分享連結最大 16KB
+
 /**
  * 從當前網址讀取並解碼分享資料（若無或失敗則回傳 null）
  * @returns {{ name: string, state: object } | null}
@@ -61,13 +63,13 @@ export function buildShareUrl({ tool, state, name = '', lang = '' }) {
 export function readShareDataFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const rawData = params.get('data');
-    if (!rawData) return null;
+    if (!rawData || rawData.length > MAX_SHARE_DATA_LENGTH) return null;
 
     const state = decodeState(rawData);
-    if (!state || typeof state !== 'object') return null;
+    if (!state || typeof state !== 'object' || Array.isArray(state)) return null;
 
     return {
-        name: params.get('name') || '',
+        name: (params.get('name') || '').slice(0, 64),
         state
     };
 }

@@ -18,12 +18,12 @@ export { loadAllData, buildFlatStages, findStage, getLayerFromPercent, calculate
  */
 export function calculateAll(state, data) {
     const { realms, realmStages, treasures, hualingtai } = data;
-    const flatStages = buildFlatStages(realms);
+    const flatStages = data.flatStages || buildFlatStages(realms);
     const warnings = [];
 
     const mainDir = state.target?.calcDirection || 'main';
-    const mainInfo = state.directions[mainDir];
-    const subInfo = state.directions.sub;
+    const mainInfo = state.directions?.[mainDir] || {};
+    const subInfo = state.directions?.sub || {};
     const mainLookup = findStage(realms, mainInfo.realm, mainInfo.stage);
     const subLookup = findStage(realms, subInfo.realm, subInfo.stage);
 
@@ -39,14 +39,14 @@ export function calculateAll(state, data) {
     const tunaDaily = calculateTuna(state, mainLookup.stage.tunaBase);
     const treasureRes = calculateTreasures(state, treasures, baseAura, baseAbsorption);
 
-    const redPillExp = Number(state.pills.expRed) || 0;
+    const redPillExp = Number(state.pills?.expRed) || 0;
     const redPillDaily = treasureRes.totalRedPillsDaily * redPillExp;
 
     // 萬妖果每週收益僅除 7 一次（修正原 Excel 重複除 7 的誤差）
     const hualingtaiRes = calculateHualingtai(state, hualingtai, mainLookup.realm.wanYaoBase || 0);
-    const weeklyFruitCount = Number(state.wanYao.weeklyCount) || 0;
+    const weeklyFruitCount = Number(state.wanYao?.weeklyCount) || 0;
     const wanYaoDaily =
-        state.wanYao.mode === 'eat' ? (hualingtaiRes.expectedExpPerFruit * weeklyFruitCount) / 7 : 0;
+        state.wanYao?.mode === 'eat' ? (hualingtaiRes.expectedExpPerFruit * weeklyFruitCount) / 7 : 0;
 
     const { subIndDaily, fuzeDaily } = calculateSubPassives(
         state,

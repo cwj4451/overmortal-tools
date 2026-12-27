@@ -1,5 +1,6 @@
 // shared/js/profile-store.js
 import { saveData, loadData } from './storage.js';
+import { deepMerge } from './utils.js';
 
 /**
  * 建立某個工具專用的多方案管理器
@@ -17,8 +18,7 @@ export function createProfileStore({
     legacyKey = 'state',
     defaultName = '主方案'
 }) {
-    const mergeWithDefault = (raw) =>
-        structuredClone({ ...defaultState, ...(raw || {}) });
+    const mergeWithDefault = (raw) => deepMerge(defaultState, raw);
 
     /** 讀取或初始化方案集合（自動相容並遷移舊版單一存檔） */
     function load() {

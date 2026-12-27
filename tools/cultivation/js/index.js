@@ -49,10 +49,12 @@ const DEFAULT_STATE = {
         friend: 0,
         starMark: 0,
         rift: 0,
+        panguTree: 0,
         countBlue: 0,
         countPurple: 0,
         countTechnique: 0,
-        countFriend: 0
+        countFriend: 0,
+        countPanguTree: 0
     },
     pills: {
         totalLimit: 0,
@@ -205,7 +207,14 @@ function updateSectionMetas(container, state, res = {}, data = {}) {
         (Number(state.tuna?.countBlue) || 0) +
         (Number(state.tuna?.countPurple) || 0) +
         (Number(state.tuna?.countTechnique) || 0) +
-        (Number(state.tuna?.countFriend) || 0);
+        (Number(state.tuna?.countFriend) || 0) +
+        (Number(state.tuna?.countPanguTree) || 0);
+
+    const tunaCountBadge = container.querySelector('#tuna-total-count');
+    if (tunaCountBadge) {
+        tunaCountBadge.textContent = t('tuna.totalCount_fmt', { n: tunaTotalCount });
+    }
+
     const tunaSingle =
         res.tuna?.expectedPerTry ??
         res.tuna?.singleExpected ??

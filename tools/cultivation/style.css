@@ -453,3 +453,17 @@
         white-space: normal;
     }
 }
+
+/* 小標題與右側徽章並排（如：額外吐納次數（基礎 10 次） [總計 27 次]） */
+.sub-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.sub-title-row>* {
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+}

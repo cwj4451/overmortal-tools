@@ -96,7 +96,10 @@
         "countBlue": "蓝古宝次数",
         "countPurple": "紫古宝次数",
         "countTechnique": "功法次数",
-        "countFriend": "仙友次数"
+        "countFriend": "仙友次数",
+        "panguTree": "盘古神木",
+        "countPanguTree": "盘古神木次数",
+        "totalCount_fmt": "总计 {n} 次"
     },
     "pills": {
         "group_count": "每日使用数量（整数）",

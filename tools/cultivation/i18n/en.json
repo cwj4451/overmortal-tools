@@ -99,7 +99,10 @@
         "countBlue": "Blue Curio",
         "countPurple": "Purple Curio",
         "countTechnique": "Technique",
-        "countFriend": "Immortals"
+        "countFriend": "Immortals",
+        "panguTree": "Ancient Tree",
+        "countPanguTree": "Ancient Tree",
+        "totalCount_fmt": "Total: {n}"
     },
     "pills": {
         "group_count": "Daily Pills Used (Integer)",

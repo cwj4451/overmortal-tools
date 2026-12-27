@@ -70,14 +70,16 @@ export function calculateTuna(state, tunaBase) {
         (Number(tState.technique) || 0) +
         (Number(tState.friend) || 0) +
         (Number(tState.starMark) || 0) +
-        (Number(tState.rift) || 0);
+        (Number(tState.rift) || 0) +
+        (Number(tState.panguTree) || 0);
 
     const tunaCount =
         10 +
         (Number(tState.countBlue) || 0) +
         (Number(tState.countPurple) || 0) +
         (Number(tState.countTechnique) || 0) +
-        (Number(tState.countFriend) || 0);
+        (Number(tState.countFriend) || 0) +
+        (Number(tState.countPanguTree) || 0);
 
     const singleTunaExp = (tunaBase || 0) * (1 + tunaEffSum);
 

@@ -207,6 +207,8 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
     });
 
     // 04 吐納
+    const tunaCountBadge = createText({ variant: 'badge', text: '--' });
+    tunaCountBadge.id = 'tuna-total-count';
     const block04 = createCollapsibleBlock({
         badge: '04',
         titleKey: 'block.tuna',
@@ -236,15 +238,20 @@ export function renderCultivationSections(mountEl, realmOptions = []) {
                     step: 0.1,
                     hintKey: 'tuna.rift_hint',
                     hint: '上限 14%'
-                })
+                }),
+                createNumberField({ labelKey: 'tuna.panguTree', label: '盤古神木', bindPct: 'tuna.panguTree', step: 0.1 })
             ]),
             divider(),
-            createText({ variant: 'sub', textKey: 'tuna.group_count', text: '額外吐納次數（基礎 10 次）' }),
+            el('div', 'sub-title-row', [
+                createText({ variant: 'sub', textKey: 'tuna.group_count', text: '額外吐納次數（基礎 10 次）' }),
+                tunaCountBadge
+            ]),
             el('div', 'field-grid', [
                 createNumberField({ labelKey: 'tuna.countBlue', label: '藍古寶次數', bind: 'tuna.countBlue', min: 0, step: 1 }),
                 createNumberField({ labelKey: 'tuna.countPurple', label: '紫古寶次數', bind: 'tuna.countPurple', min: 0, step: 1 }),
                 createNumberField({ labelKey: 'tuna.countTechnique', label: '功法次數', bind: 'tuna.countTechnique', min: 0, step: 1 }),
-                createNumberField({ labelKey: 'tuna.countFriend', label: '仙友次數', bind: 'tuna.countFriend', min: 0, step: 1 })
+                createNumberField({ labelKey: 'tuna.countFriend', label: '仙友次數', bind: 'tuna.countFriend', min: 0, step: 1 }),
+                createNumberField({ labelKey: 'tuna.countPanguTree', label: '盤古神木次數', bind: 'tuna.countPanguTree', min: 0, step: 1 })
             ])
         ]
     });
